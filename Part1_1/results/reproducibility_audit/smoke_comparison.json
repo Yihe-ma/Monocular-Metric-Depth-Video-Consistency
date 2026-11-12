@@ -1,0 +1,104 @@
+{
+  "first": "D:\\1coding\\year3_fall\\CV\\project\\outputs\\smoke",
+  "second": "D:\\1coding\\year3_fall\\CV\\project\\outputs\\smoke_rerun",
+  "file_counts": [
+    35,
+    35
+  ],
+  "only_in_first": [],
+  "only_in_second": [],
+  "identical_files": 32,
+  "different_files": [
+    "REPORT.md",
+    "run_manifest.json",
+    "timings.csv"
+  ],
+  "npz_files": 2,
+  "arrays_compared": 18,
+  "array_elements_compared": 6410304,
+  "array_differences": [],
+  "csv_checks": [
+    {
+      "file": "metrics_common_support.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "metrics_per_scene.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "metrics_summary.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/measured_by_distance.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/noise_by_distance.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "timings.csv",
+      "row_counts": [
+        2,
+        2
+      ],
+      "same_values_and_order": false,
+      "same_bytes": false
+    }
+  ],
+  "timing_summary": {
+    "bm": {
+      "first_mean_pipeline_ms": 48.124500000994885,
+      "second_mean_pipeline_ms": 45.95009999866306
+    },
+    "sgbm": {
+      "first_mean_pipeline_ms": 142.65290000184905,
+      "second_mean_pipeline_ms": 115.39090000042052
+    }
+  },
+  "report_only_in_first": [
+    "Total experiment wall time: 4.4 seconds."
+  ],
+  "report_only_in_second": [
+    "Total experiment wall time: 3.3 seconds."
+  ],
+  "manifest_differences": [
+    {
+      "field": "arguments.output",
+      "first": "outputs\\smoke",
+      "second": "outputs\\smoke_rerun"
+    },
+    {
+      "field": "created_utc",
+      "first": "2026-11-05T10:13:05.408942+00:00",
+      "second": "2026-11-06T05:51:42.357863+00:00"
+    }
+  ]
+}

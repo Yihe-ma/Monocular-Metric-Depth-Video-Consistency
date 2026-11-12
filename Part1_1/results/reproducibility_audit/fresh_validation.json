@@ -1,0 +1,26 @@
+{
+  "fresh_match_groups": 30,
+  "fresh_arrays_compared": 270,
+  "fresh_array_differences": [],
+  "metric_rows_recomputed": 120,
+  "metric_differences": [],
+  "download_archive_hashes": [
+    {
+      "file": "MiddEval3-data-Q.zip",
+      "matches_download_manifest": true,
+      "sha256": "a1411f283b523541e0d2e8b3a1dd6618974a0e539aea0122490791a041fffc09"
+    },
+    {
+      "file": "MiddEval3-GT0-Q.zip",
+      "matches_download_manifest": true,
+      "sha256": "489b6a4015951a3c865aa54c0f37dcb648b5d0efad8019264e22499cef35ca45"
+    }
+  ],
+  "input_files_checked": 75,
+  "input_file_differences": [],
+  "outputs_zip": {
+    "files_checked": 756,
+    "missing_local": [],
+    "different_files": []
+  }
+}

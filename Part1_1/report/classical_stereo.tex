@@ -1,0 +1,84 @@
+% AIAA3201 Part 1.1. Insert with \input{report/classical_stereo.tex}.
+% The parent document needs graphicx, amsmath, and bibliography entries
+% from report/classical_stereo.bib. Figure paths are relative to Part1_1.
+\section{Classical Stereo: Disparity to Metric Depth}
+\label{sec:classical-stereo}
+
+\paragraph{Objective and data.}
+We establish a calibrated, training-free stereo baseline before considering monocular or temporal methods. We use the 15 training pairs of Middlebury Stereo v3 at quarter resolution (Q), together with the left-view ground-truth disparity, non-occlusion mask, and per-scene calibration~\cite{middlebury2014,middleburyv3}. ``Training'' denotes the public benchmark split with ground truth; we do not fit a model on these pairs. The images are already rectified. We keep the native Q resolution, which varies by scene, and use identical inputs and evaluation code for both matchers. The test pairs are not used in the reported metrics.
+The KITTI stereo benchmark~\cite{geiger2012} motivates testing outside controlled indoor scenes, but no KITTI result is claimed here.
+
+\paragraph{Stereo matching and consistency.}
+We run OpenCV StereoBM and StereoSGBM~\cite{opencvstereo,hirschmuller2008}. BM uses a $15\times15$ window; SGBM uses a $5\times5$ window with $P_1=8\cdot5^2$ and $P_2=32\cdot5^2$ for grayscale input. Both use uniqueness ratio 10, speckle window 100, and speckle range 2. The search range is the scene's calibration \texttt{ndisp} rounded upward to a multiple of 16; it is never selected from ground truth. OpenCV's fixed-point output is divided by 16 to obtain disparity in Q-image pixels. We estimate both $d_L=x_L-x_R$ and signed $d_R=x_R-x_L$, marking matcher sentinels as invalid. For each valid left pixel, we sample the right disparity at $x_R=\operatorname{round}(x_L-d_L)$ and retain it when the match is in bounds, both disparities are valid, and $|d_L+d_R(x_R)|\leq1$ pixel. We report the raw and consistency-filtered (LR) predictions separately; no hole filling or test-time ground-truth alignment is applied.
+
+\paragraph{Metric conversion.}
+The standard $Z=fB/d$ relation needs the principal-point offset in these calibration files~\cite{middlebury2014}. With $\Delta c=c_{x,1}-c_{x,0}=\texttt{doffs}$, focal length $f$ in Q-image pixels, and baseline $B$ in millimeters, the optical-axis depth in meters is
+\begin{equation}
+  Z=\frac{fB}{1000(d_L+\Delta c)}.
+  \label{eq:stereo-depth}
+\end{equation}
+Only finite matched disparities with $d_L+\Delta c>0$ receive a depth; invalid pixels remain empty. We use the Q-resolution calibration directly rather than rescaling it again. A colored point cloud is formed from valid left-view pixels by $X=(u-c_x)Z/f_x$ and $Y=(v-c_y)Z/f_y$, subsampling every fourth pixel for export.
+
+\paragraph{Evaluation protocol.}
+All accuracy numbers below are local Q-resolution measurements, not the official full-resolution Middlebury leaderboard scores~\cite{middleburyv3}. For each scene, the \emph{all} region contains finite positive-depth ground truth; the \emph{nocc} region additionally requires the supplied non-occlusion mask to equal 255. We calculate disparity end-point error (EPE) on valid predictions, depth AbsRel and RMSE in meters, and the fraction of valid pixels (coverage). \emph{Bad2+invalid} counts both disparity errors greater than two Q pixels and missing predictions as failures over the full ground-truth support. Depth metrics use only valid positive-depth predictions, so coverage must be considered alongside their values. The tables give an equal-weight mean across the 15 scenes, not a pixel-weighted aggregate. No depth clipping, median scaling, or scale-and-shift alignment is used. For an additional edge diagnostic, adjacent log-depth jumps greater than 0.05 define edges; predicted and ground-truth edges match within a two-Q-pixel square radius. This edge F1 is an explicitly defined local diagnostic rather than an official benchmark measure.
+
+\begin{table*}[t]
+\centering
+\caption{Middlebury v3 Q training-set results, averaged equally over 15 scenes. Depth errors are computed on valid predictions; coverage and Bad2+invalid expose the cost of missing predictions. ``All'' and ``nocc'' use the same scene-level evaluation code.}
+\label{tab:stereo-results}
+\small
+\begin{tabular}{lllrrrrrr}
+\hline
+Method & Stage & Region & Coverage (\%) & EPE (px) & Bad2+invalid (\%) & AbsRel & RMSE (m) & Edge F1 \\
+\hline
+BM & Raw & All & 58.98 & 1.721 & 46.96 & 0.0243 & 0.2170 & 0.0159 \\
+BM & LR & All & 50.28 & 1.427 & 53.92 & 0.0196 & 0.1851 & 0.0061 \\
+SGBM & Raw & All & 75.83 & 2.034 & 33.80 & 0.0241 & 0.2131 & 0.3505 \\
+SGBM & LR & All & 63.69 & 1.517 & 42.53 & 0.0174 & 0.1651 & 0.1772 \\
+\hline
+BM & Raw & nocc & 64.43 & 1.286 & 40.24 & 0.0197 & 0.1833 & 0.0232 \\
+BM & LR & nocc & 55.30 & 1.087 & 48.06 & 0.0163 & 0.1603 & 0.0103 \\
+SGBM & Raw & nocc & 82.60 & 1.571 & 25.45 & 0.0192 & 0.1783 & 0.4379 \\
+SGBM & LR & nocc & 69.89 & 1.166 & 35.32 & 0.0138 & 0.1351 & 0.2656 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\paragraph{Results and trade-off.}
+Table~\ref{tab:stereo-results} shows that SGBM provides higher raw coverage (75.83\% versus 58.98\%) and lower Bad2+invalid (33.80\% versus 46.96\%) in the all region. BM's lower valid-pixel EPE must be read with its smaller support. On the \emph{same intersection} of raw valid pixels, the mean per-scene EPE is 1.174 pixels for SGBM versus 1.487 for BM; the common support covers 56.87\% of ground-truth pixels on average. LR filtering reduces SGBM's valid-pixel depth RMSE from 0.2131 to 0.1651\,m, but coverage falls from 75.83\% to 63.69\% and Bad2+invalid rises from 33.80\% to 42.53\%. Thus filtering yields more reliable retained pixels while leaving more holes. The smaller nocc errors in Table~\ref{tab:stereo-results} are consistent with correspondence failures near occlusions, although the mask and error maps alone do not establish the cause of every failure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{report/figures/adirondack_sgbm.png}
+\caption{Adirondack example from the actual SGBM run. Top: left RGB, ground-truth and predicted disparity, and ground-truth depth. Bottom: LR-filtered depth, LR residual, validity status, and absolute disparity error. Black denotes unavailable values; the green/amber/red status panel denotes retained/rejected/invalid pixels. Both depth panels use the same fixed 0--20\,m color range.}
+\label{fig:stereo-qualitative}
+\end{figure*}
+
+\paragraph{Disparity-error sensitivity.}
+Writing $K=fB/1000$ and $q=d_L+\Delta c$ gives $Z=K/q$ and
+\begin{equation}
+  \left|\frac{\partial Z}{\partial d_L}\right|=\frac{Z^2}{K},
+  \qquad |\Delta Z|\approx\frac{Z^2}{K}|\Delta d_L|.
+  \label{eq:stereo-sensitivity}
+\end{equation}
+Equal pixel-disparity errors therefore cause larger absolute depth errors at longer range. We evaluate this dependence with exact positive-disparity perturbation curves and by adding independent zero-mean Gaussian noise with standard deviations 0.25, 0.5, 1, and 2 Q pixels to the ground-truth disparity (fixed seed 42). We convert the perturbed disparities with Eq.~\ref{eq:stereo-depth}, group pixels by ground-truth metric distance, and record valid counts and depth RMSE. Figure~\ref{fig:stereo-sensitivity} shows the expected increase with range. This perturbation is a controlled numerical experiment, distinct from the measured BM/SGBM error distribution, which also contains matching outliers and invalid regions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{report/figures/sensitivity.png}
+\caption{Left: exact depth error under positive disparity offsets and first-order approximations for Adirondack calibration. Right: depth RMSE after controlled Gaussian perturbations of the ground-truth disparity, pooled across the 15 scenes by distance bin.}
+\label{fig:stereo-sensitivity}
+\end{figure}
+
+\paragraph{Failure cases and efficiency.}
+The observed difficult crops include a low-texture bright region in PianoL with extensive invalid matches, a depth transition in Jadeplant with large rejected areas, and a smooth light region in Vintage with substantial disparity bias (Fig.~\ref{fig:stereo-failures}). These are selected for qualitative analysis using the measured errors, not to change the evaluation mask. LR rejection can also arise from texture ambiguity or matching failure, so it should not be interpreted as a pure occlusion detector. Both matchers run on CPU with one OpenCV thread and no learned weights or GPU memory. Each scene is warmed up once; reported per-scene pipeline latency is the median of three runs and includes both directional matches, consistency checking, and depth conversion, excluding file I/O, plotting, and matcher construction. In the retained baseline run, mean per-scene latency is 46.75\,ms for BM and 132.56\,ms for SGBM; timing is hardware- and load-dependent. The visualized depth is clipped only for the fixed color scale; saved floating-point depth is not clipped.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{report/figures/failure_crops.png}
+\caption{Automatically selected high-error crops from PianoL, Jadeplant, and Vintage. Each row shows RGB, ground-truth disparity, raw SGBM disparity, and absolute disparity error. Black in the disparity/error panels means no valid estimate.}
+\label{fig:stereo-failures}
+\end{figure}
+
+\paragraph{Reproducibility and limitations.}
+Independent runs with unchanged input and parameters produced identical raw arrays and accuracy CSVs: the full pair has 30 scene--method result files with 270 arrays matching elementwise, and the one-scene smoke pair also matches. Run timestamps and measured latency differ. A further fresh computation from the input images matched all 270 saved arrays and 120 per-scene metric rows. These checks establish reproducibility in the recorded environment, not official leaderboard equivalence or perfect per-pixel accuracy. This subsection addresses only classical stereo; the separate monocular frame baseline and video consistency experiments must be reported elsewhere in the full project.

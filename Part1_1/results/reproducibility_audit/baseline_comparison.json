@@ -1,0 +1,104 @@
+{
+  "first": "D:\\1coding\\year3_fall\\CV\\project\\outputs\\baseline",
+  "second": "D:\\1coding\\year3_fall\\CV\\project\\outputs\\baseline_rerun",
+  "file_counts": [
+    343,
+    343
+  ],
+  "only_in_first": [],
+  "only_in_second": [],
+  "identical_files": 340,
+  "different_files": [
+    "REPORT.md",
+    "run_manifest.json",
+    "timings.csv"
+  ],
+  "npz_files": 30,
+  "arrays_compared": 270,
+  "array_elements_compared": 85448430,
+  "array_differences": [],
+  "csv_checks": [
+    {
+      "file": "metrics_common_support.csv",
+      "row_counts": [
+        120,
+        120
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "metrics_per_scene.csv",
+      "row_counts": [
+        120,
+        120
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "metrics_summary.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/measured_by_distance.csv",
+      "row_counts": [
+        148,
+        148
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/noise_by_distance.csv",
+      "row_counts": [
+        148,
+        148
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "timings.csv",
+      "row_counts": [
+        30,
+        30
+      ],
+      "same_values_and_order": false,
+      "same_bytes": false
+    }
+  ],
+  "timing_summary": {
+    "bm": {
+      "first_mean_pipeline_ms": 46.748106666685395,
+      "second_mean_pipeline_ms": 38.95058666651797
+    },
+    "sgbm": {
+      "first_mean_pipeline_ms": 132.5642933336591,
+      "second_mean_pipeline_ms": 113.03284666670758
+    }
+  },
+  "report_only_in_first": [
+    "Total experiment wall time: 49.8 seconds."
+  ],
+  "report_only_in_second": [
+    "Total experiment wall time: 42.2 seconds."
+  ],
+  "manifest_differences": [
+    {
+      "field": "arguments.output",
+      "first": "outputs\\baseline",
+      "second": "outputs\\baseline_rerun"
+    },
+    {
+      "field": "created_utc",
+      "first": "2026-11-05T10:10:19.502643+00:00",
+      "second": "2026-11-06T05:52:40.078001+00:00"
+    }
+  ]
+}
