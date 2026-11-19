@@ -1,0 +1,12 @@
+{
+  "device": "cuda",
+  "model": "UniDepthV2-ViT-S",
+  "input_resolution": "480x640",
+  "precision": "FP16",
+  "params_M": 34.18,
+  "latency_ms": 37.11,
+  "fps": 26.95,
+  "peak_gpu_memory_GB": 0.349,
+  "batch_size": 1,
+  "test_time_refinements": "none"
+}
