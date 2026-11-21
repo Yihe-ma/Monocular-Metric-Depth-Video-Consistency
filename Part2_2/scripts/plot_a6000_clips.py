@@ -1,4 +1,5 @@
 """Plot five RTX A6000 runs using saved comparisons and per-frame medians."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -9,25 +10,31 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-SELF = ROOT / "outputs/a6000_video_depth_self"
-RUNS = [
-    ("Tree / static", SELF / "tree_stastic"),
-    ("Tree / moving", SELF / "tree_move"),
-    ("Indoor / static", SELF / "inside_stastic"),
-    ("Indoor / moving", SELF / "inside_move"),
-    ("Rollercoaster", ROOT / "outputs/course/davis_rollercoaster"),
-]
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-runs", type=Path, default=ROOT / "outputs/video_depth_self",
+                        help="Directory containing the four self-recorded run folders")
+    parser.add_argument("--course-run", type=Path, default=ROOT / "outputs/course/davis_rollercoaster",
+                        help="Course clip run folder containing manifest.json")
+    args = parser.parse_args()
+    runs = [
+        ("Tree / static", args.self_runs / "tree_stastic"),
+        ("Tree / moving", args.self_runs / "tree_move"),
+        ("Indoor / static", args.self_runs / "inside_stastic"),
+        ("Indoor / moving", args.self_runs / "inside_move"),
+        ("Rollercoaster", args.course_run),
+    ]
     figures = ROOT / "report/figures"
     images, panels = plt.subplots(2, 3, figsize=(14, 7), layout="constrained")
     traces, axes = plt.subplots(2, 3, figsize=(12, 6), layout="constrained")
     panels.flat[-1].axis("off")
     axes.flat[-1].axis("off")
-    for i, (label, folder) in enumerate(RUNS):
+    for i, (label, folder) in enumerate(runs):
         meta = json.loads((folder / "manifest.json").read_text())
-        assert meta["gpu"] == "NVIDIA RTX A6000"
+        if meta["gpu"] != "NVIDIA RTX A6000":
+            parser.error(f"{folder} was recorded on {meta['gpu']}; select the A6000 run directory")
         kind = "Course" if i == 4 else "Self-recorded"
         title = f"{label} | {kind}"
         frame = cv2.imread(str(folder / "comparison_0032.png"))

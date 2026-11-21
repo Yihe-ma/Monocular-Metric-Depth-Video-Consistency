@@ -45,7 +45,7 @@ for name in tree_stastic tree_move inside_stastic inside_move; do
     --max-frames 64 --target-fps 10 --max-res 640 --input-size 392 --eval-every 8
 done
 python scripts/summarize_video_depth.py
-python scripts/render_video_depth_videos.py
+python scripts/render_video_depth_videos.py --destination results/processed_videos
 python -m unittest discover -s tests -v
 ```
 
@@ -91,7 +91,25 @@ The four self-recorded clips form the primary evaluation. The supplementary cour
 
 On the course clip, flow-aligned MAE was 15.19557 for VDA-S and 0.08467 for DA2-S, with 27.4% mean common valid coverage. The small VDA-S clip normalization divisor (0.01375) amplifies differences. The rollercoaster median panel uses a logarithmic vertical axis. Course clip throughput was 4.29 fps for VDA-S and 11.80 fps for DA2-S. The primary efficiency table pools only the four self-recorded clips.
 
-[Four self-recorded comparison videos](results/processed_videos/) · [Course video and measurements](results/course/). With the downloaded run directories in place, run `python scripts/plot_a6000_clips.py` to regenerate both figures.
+[Four self-recorded comparison videos](results/processed_videos/) · [Processed course video and measurements](results/course/).
+
+#### Reproduce the course run and both five-clip figures
+
+The course server provides the original `davis_rollercoaster.mp4` at the path below. From the experiment directory on that server, copy the input into the working tree and verify its SHA-256 against the published run. The MP4 under `results/course/` is the rendered three-panel output. The renderer looks up the original input by filename under `self_video/`.
+
+```bash
+cp /data/disk1/shared/aiaa3201/project3_depth/davis_rollercoaster.mp4 self_video/
+echo '7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8  self_video/davis_rollercoaster.mp4' | sha256sum -c -
+python -m video_depth.run --input self_video/davis_rollercoaster.mp4 --output outputs/course/davis_rollercoaster --target-fps -1 --max-frames 70 --max-res 640 --input-size 392 --eval-every 8
+python scripts/render_video_depth_videos.py --runs outputs/course --clips davis_rollercoaster --destination results/course
+python scripts/plot_a6000_clips.py
+```
+
+The final command reads the four A6000 runs under `outputs/video_depth_self/` created by the primary evaluation and the course run under `outputs/course/davis_rollercoaster/`. Each run supplies its manifest, comparison PNG at frame 32, and per-frame medians CSV. For downloaded A6000 outputs stored separately from local benchmarks, pass their locations explicitly:
+
+```bash
+python scripts/plot_a6000_clips.py --self-runs outputs/a6000_video_depth_self --course-run outputs/course/davis_rollercoaster
+```
 
 ## Reproducibility
 
