@@ -80,3 +80,15 @@ Two independent full runs and two one-scene runs produced identical prediction a
 - [Middlebury Stereo v3](https://vision.middlebury.edu/stereo/submit3/) and its [calibration notes](https://vision.middlebury.edu/stereo/data/scenes2014/).
 - [OpenCV StereoBM](https://docs.opencv.org/4.x/d9/dba/classcv_1_1StereoBM.html) and [StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html).
 - Bibliographic entries used in the [LaTeX report section](report/classical_stereo.bib).
+
+
+## Course server inference efficiency
+
+Both matchers ran on the course server's AMD EPYC 7763 CPU with OpenCV 4.11.0 and one OpenCV thread. Inputs were the 15 Middlebury Q stereo pairs at their original Q dimensions.
+
+| Method | Throughput (pairs/s) | Mean latency (ms/pair) | Peak GPU memory | Model size | Input resolution (W × H) |
+|---|---:|---:|---|---|---|
+| StereoBM | 11.09 | 90.21 | N/A (CPU) | N/A (no weights) | 347 × 277 to 741 × 497 |
+| StereoSGBM | 3.43 | 291.45 | N/A (CPU) | N/A (no weights) | 347 × 277 to 741 × 497 |
+
+Each scene was warmed up once and then timed three times. Throughput is 1,000 divided by the mean of the per-scene median latencies. Timing includes both disparity directions, the consistency check, and depth conversion. It excludes file I/O, plotting, point cloud export, and matcher construction. The 270 saved prediction arrays matched elementwise across the two runs. See the [efficiency CSV](results/server_cpu_efficiency.csv), [per-scene timings](results/server_cpu_timings.csv), [server run manifest](results/server_cpu_run_manifest.json), and [comparison audit](results/reproducibility_audit/local_vs_server_cpu.json).

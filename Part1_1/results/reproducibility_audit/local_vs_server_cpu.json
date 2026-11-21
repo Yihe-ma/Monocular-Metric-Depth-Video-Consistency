@@ -1,0 +1,189 @@
+{
+  "first": "outputs/baseline",
+  "second": "outputs/baseline_server_cpu",
+  "file_counts": [
+    343,
+    344
+  ],
+  "only_in_first": [],
+  "only_in_second": [
+    "cpu_info.txt"
+  ],
+  "identical_files": 277,
+  "different_files": [
+    "Adirondack/bm/arrays.npz",
+    "Adirondack/bm/cloud_m.ply",
+    "Adirondack/sgbm/arrays.npz",
+    "Adirondack/sgbm/cloud_m.ply",
+    "ArtL/bm/arrays.npz",
+    "ArtL/bm/cloud_m.ply",
+    "ArtL/sgbm/arrays.npz",
+    "ArtL/sgbm/cloud_m.ply",
+    "Jadeplant/bm/arrays.npz",
+    "Jadeplant/bm/cloud_m.ply",
+    "Jadeplant/sgbm/arrays.npz",
+    "Jadeplant/sgbm/cloud_m.ply",
+    "Motorcycle/bm/arrays.npz",
+    "Motorcycle/bm/cloud_m.ply",
+    "Motorcycle/sgbm/arrays.npz",
+    "Motorcycle/sgbm/cloud_m.ply",
+    "MotorcycleE/bm/arrays.npz",
+    "MotorcycleE/bm/cloud_m.ply",
+    "MotorcycleE/sgbm/arrays.npz",
+    "MotorcycleE/sgbm/cloud_m.ply",
+    "Piano/bm/arrays.npz",
+    "Piano/bm/cloud_m.ply",
+    "Piano/sgbm/arrays.npz",
+    "Piano/sgbm/cloud_m.ply",
+    "PianoL/bm/arrays.npz",
+    "PianoL/bm/cloud_m.ply",
+    "PianoL/sgbm/arrays.npz",
+    "PianoL/sgbm/cloud_m.ply",
+    "Pipes/bm/arrays.npz",
+    "Pipes/bm/cloud_m.ply",
+    "Pipes/sgbm/arrays.npz",
+    "Pipes/sgbm/cloud_m.ply",
+    "Playroom/bm/arrays.npz",
+    "Playroom/bm/cloud_m.ply",
+    "Playroom/sgbm/arrays.npz",
+    "Playroom/sgbm/cloud_m.ply",
+    "Playtable/bm/arrays.npz",
+    "Playtable/bm/cloud_m.ply",
+    "Playtable/sgbm/arrays.npz",
+    "Playtable/sgbm/cloud_m.ply",
+    "PlaytableP/bm/arrays.npz",
+    "PlaytableP/bm/cloud_m.ply",
+    "PlaytableP/sgbm/arrays.npz",
+    "PlaytableP/sgbm/cloud_m.ply",
+    "REPORT.md",
+    "Recycle/bm/arrays.npz",
+    "Recycle/bm/cloud_m.ply",
+    "Recycle/sgbm/arrays.npz",
+    "Recycle/sgbm/cloud_m.ply",
+    "Shelves/bm/arrays.npz",
+    "Shelves/bm/cloud_m.ply",
+    "Shelves/sgbm/arrays.npz",
+    "Shelves/sgbm/cloud_m.ply",
+    "Teddy/bm/arrays.npz",
+    "Teddy/bm/cloud_m.ply",
+    "Teddy/sgbm/arrays.npz",
+    "Teddy/sgbm/cloud_m.ply",
+    "Vintage/bm/arrays.npz",
+    "Vintage/bm/cloud_m.ply",
+    "Vintage/sgbm/arrays.npz",
+    "Vintage/sgbm/cloud_m.ply",
+    "diagnostics/NOTES.md",
+    "metrics_common_support.csv",
+    "run_manifest.json",
+    "sensitivity/protocol.json",
+    "timings.csv"
+  ],
+  "npz_files": 30,
+  "arrays_compared": 270,
+  "array_elements_compared": 85448430,
+  "array_differences": [],
+  "csv_checks": [
+    {
+      "file": "metrics_common_support.csv",
+      "row_counts": [
+        120,
+        120
+      ],
+      "same_values_and_order": false,
+      "same_bytes": false
+    },
+    {
+      "file": "metrics_per_scene.csv",
+      "row_counts": [
+        120,
+        120
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "metrics_summary.csv",
+      "row_counts": [
+        8,
+        8
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/measured_by_distance.csv",
+      "row_counts": [
+        148,
+        148
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "sensitivity/noise_by_distance.csv",
+      "row_counts": [
+        148,
+        148
+      ],
+      "same_values_and_order": true,
+      "same_bytes": true
+    },
+    {
+      "file": "timings.csv",
+      "row_counts": [
+        30,
+        30
+      ],
+      "same_values_and_order": false,
+      "same_bytes": false
+    }
+  ],
+  "timing_summary": {
+    "bm": {
+      "first_mean_pipeline_ms": 46.748106666685395,
+      "second_mean_pipeline_ms": 90.2097586542368
+    },
+    "sgbm": {
+      "first_mean_pipeline_ms": 132.5642933336591,
+      "second_mean_pipeline_ms": 291.4529788618286
+    }
+  },
+  "report_only_in_first": [
+    "Total experiment wall time: 49.8 seconds."
+  ],
+  "report_only_in_second": [
+    "Total experiment wall time: 95.1 seconds."
+  ],
+  "manifest_differences": [
+    {
+      "field": "arguments.data",
+      "first": "data\\MiddEval3\\trainingQ",
+      "second": "/data/disk1/shared/aiaa3201/project3_depth/MiddEval3/trainingQ"
+    },
+    {
+      "field": "arguments.output",
+      "first": "outputs\\baseline",
+      "second": "outputs/baseline_server_cpu"
+    },
+    {
+      "field": "created_utc",
+      "first": "2026-11-05T10:10:19.502643+00:00",
+      "second": "2026-11-21T07:50:40.096111+00:00"
+    },
+    {
+      "field": "platform",
+      "first": "Windows-11-10.0.26300-SP0",
+      "second": "Linux-5.15.0-186-generic-x86_64-with-glibc2.35"
+    },
+    {
+      "field": "processor",
+      "first": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "second": "x86_64"
+    },
+    {
+      "field": "python",
+      "first": "3.12.6",
+      "second": "3.11.18"
+    }
+  ]
+}

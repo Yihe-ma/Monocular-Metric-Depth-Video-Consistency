@@ -1,0 +1,3 @@
+method,device,opencv_threads,stereo_pairs,pairs_per_second,mean_ms_per_pair,peak_gpu_memory_mib,model_weights_mb,input_resolutions_wh
+bm,AMD EPYC 7763 64-Core Processor,1,15,11.085275,90.209759,N/A,N/A,347x277; 450x375; 659x497; 680x463; 681x462; 699x476; 707x481; 718x496; 720x486; 722x480; 735x485; 738x497; 741x497
+sgbm,AMD EPYC 7763 64-Core Processor,1,15,3.431085,291.452979,N/A,N/A,347x277; 450x375; 659x497; 680x463; 681x462; 699x476; 707x481; 718x496; 720x486; 722x480; 735x485; 738x497; 741x497

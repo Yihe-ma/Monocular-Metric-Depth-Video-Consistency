@@ -1,0 +1,54 @@
+{
+  "created_utc": "2026-11-21T07:50:40.096111+00:00",
+  "python": "3.11.18",
+  "opencv": "4.11.0",
+  "numpy": "1.26.2",
+  "matplotlib": "3.8.2",
+  "platform": "Linux-5.15.0-186-generic-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "arguments": {
+    "data": "/data/disk1/shared/aiaa3201/project3_depth/MiddEval3/trainingQ",
+    "output": "outputs/baseline_server_cpu",
+    "scenes": null,
+    "methods": [
+      "bm",
+      "sgbm"
+    ],
+    "bm_block_size": 15,
+    "sgbm_block_size": 5,
+    "lr_threshold": 1.0,
+    "uniqueness": 10,
+    "depth_max": 20.0,
+    "threads": 1,
+    "repeats": 3
+  },
+  "matcher": {
+    "bm_block_size": 15,
+    "sgbm_block_size": 5,
+    "uniqueness": 10,
+    "speckle_window": 100,
+    "speckle_range": 2,
+    "lr_threshold": 1.0
+  },
+  "scenes": [
+    "Adirondack",
+    "ArtL",
+    "Jadeplant",
+    "Motorcycle",
+    "MotorcycleE",
+    "Piano",
+    "PianoL",
+    "Pipes",
+    "Playroom",
+    "Playtable",
+    "PlaytableP",
+    "Recycle",
+    "Shelves",
+    "Teddy",
+    "Vintage"
+  ],
+  "gpu_memory": "N/A: CPU-only classical OpenCV",
+  "model_weights": "N/A",
+  "alignment": "none; calibrated metric geometry",
+  "evaluation": "Local Q-resolution metrics. Equal-scene macro average; not official full-resolution Middlebury scores."
+}
