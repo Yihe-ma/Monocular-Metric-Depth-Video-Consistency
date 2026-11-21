@@ -4,14 +4,13 @@ This experiment compares the official **Video Depth Anything Small (VDA-S)** bat
 
 ## Requirements
 
-The recorded runs used Windows, Python 3.12, an NVIDIA RTX 4060 Laptop GPU, CUDA 11.8, `torch 2.5.1+cu118`, and `torchvision 0.20.1+cu118`. Other pinned packages are listed in [requirements.txt](requirements.txt). The official Small video model and FP16 autocast were selected for the available 8 GB VRAM.
+The reported runs used Linux, Python 3.11, PyTorch 2.5.1+cu124, torchvision 0.20.1 and FP16 autocast on an NVIDIA RTX A6000. Run the following commands from `Part2_2`.
 
-Run commands from `Part2_2`. For the recorded Windows/CUDA configuration:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu118
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements.txt
 ```
 
 Install a matching official PyTorch build if the operating system or GPU differs. `xformers` was optional and was not used in the recorded runs.
@@ -22,14 +21,14 @@ The included [self_video](self_video/) directory contains four portrait MP4 clip
 
 The runner imports the official repositories at the recorded revisions:
 
-```powershell
+```bash
 git clone --depth 1 https://github.com/DepthAnything/Video-Depth-Anything.git third_party/Video-Depth-Anything
 git clone --depth 1 https://github.com/DepthAnything/Depth-Anything-V2.git third_party/Depth-Anything-V2
 git -C third_party/Video-Depth-Anything fetch --depth 1 origin 4f5ae23172ba60fd7bc11ef671cca678842c7072
 git -C third_party/Depth-Anything-V2 fetch --depth 1 origin a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
 git -C third_party/Video-Depth-Anything checkout 4f5ae23172ba60fd7bc11ef671cca678842c7072
 git -C third_party/Depth-Anything-V2 checkout a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
-.\.venv\Scripts\python.exe scripts/download_video_depth_weights.py
+python scripts/download_video_depth_weights.py
 ```
 
 The downloader obtains the official [VDA-S relative checkpoint](https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/main/video_depth_anything_vits.pth?download=true) and [DA2-S relative checkpoint](https://huggingface.co/depth-anything/Depth-Anything-V2-Small/resolve/main/depth_anything_v2_vits.pth?download=true). It records source URLs, file sizes, and local SHA-256 hashes in `checkpoints/manifest.json`. The recorded weights are 116,440,756 bytes (`13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609`) and 99,218,434 bytes (`715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378`), respectively. The hashes are provenance records, not publisher signatures. Source clones and weights are excluded from Git.
@@ -38,19 +37,19 @@ The downloader obtains the official [VDA-S relative checkpoint](https://huggingf
 
 There is **no training command**: evaluation uses the released checkpoints without fine-tuning. The following commands process each entire clip at 10 selected FPS, cap decoded frames at 360×640, and use a shared 392-pixel model size. Both models receive precisely the same selected frames within each run.
 
-```powershell
-foreach ($name in @('tree_stastic','tree_move','inside_stastic','inside_move')) {
-  .\.venv\Scripts\python.exe -m video_depth.run `
-    --input "self_video/$name.mp4" `
-    --output "outputs/video_depth_self/$name" `
+```bash
+for name in tree_stastic tree_move inside_stastic inside_move; do
+  python -m video_depth.run \
+    --input "self_video/$name.mp4" \
+    --output "outputs/video_depth_self/$name" \
     --max-frames 64 --target-fps 10 --max-res 640 --input-size 392 --eval-every 8
-}
-.\.venv\Scripts\python.exe scripts/summarize_video_depth.py
-.\.venv\Scripts\python.exe scripts/render_video_depth_videos.py
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+done
+python scripts/summarize_video_depth.py
+python scripts/render_video_depth_videos.py
+python -m unittest discover -s tests -v
 ```
 
-VDA-S uses the official 32-frame batch window and overlap procedure. The 392-pixel setting corresponds to a 392×700 network tensor for these portrait clips. A 518-pixel test reached approximately 8 GB of allocated VRAM on the recorded machine; the 392-pixel setting provided more headroom. The [runner](video_depth/run.py) records frame selection, resolution, precision, checkpoint hashes, timing, and peak PyTorch-allocated VRAM in each clip's `manifest.json`.
+VDA-S uses the official 32-frame batch window and overlap procedure. The 392-pixel setting corresponds to a 392×700 network tensor for these portrait clips. The [runner](video_depth/run.py) records frame selection, resolution, precision, checkpoint hashes, timing, and peak PyTorch-allocated VRAM in each clip's `manifest.json`.
 
 ## Metrics and outputs
 
@@ -58,22 +57,45 @@ The raw `vda` and `da2` maps are saved as float32 arrays in each clip's `raw_dep
 
 Temporal error is the mean absolute difference between adjacent normalized depth maps after Farnebäck optical-flow warping. Forward–backward flow disagreement below one pixel approximates non-occluded support; both methods use the **same valid pixels**. The per-frame positive-pixel median coefficient of variation is reported as a scale-drift proxy. Moving-camera scene changes and flow errors can affect both measures. See [video_depth/run.py](video_depth/run.py) for the protocol and [results/README.md](results/README.md) for the published artifacts.
 
-| Clip | Frames | Temporal MAE, VDA / DA2 ↓ | Median CV, VDA / DA2 ↓ | Common valid pixels |
+### RTX A6000 temporal evaluation
+
+| Clip | Frames | Temporal MAE (VDA / DA2) | Median CV (VDA / DA2) | Common valid pixels |
 |---|---:|---:|---:|---:|
-| Tree static | 64 | 0.00248 / 0.00645 | 0.00550 / 0.01588 | 98.59% |
-| Tree moving | 59 | 0.01023 / 0.02604 | 0.04765 / 0.01948 | 97.23% |
-| Indoor static | 58 | 0.00541 / 0.01251 | 0.01419 / 0.01747 | 99.02% |
-| Indoor moving | 48 | 0.07403 / 0.14643 | 0.12024 / 0.21849 | 90.55% |
+| tree_stastic | 64 | 0.00248 / 0.00648 | 0.00549 / 0.01583 | 98.6% |
+| tree_move | 59 | 0.01022 / 0.02603 | 0.04755 / 0.01952 | 97.2% |
+| inside_stastic | 58 | 0.00542 / 0.01256 | 0.01421 / 0.01752 | 99.0% |
+| inside_move | 48 | 0.07404 / 0.14649 | 0.12015 / 0.21844 | 90.5% |
 
-VDA-S has lower flow-aligned temporal error on all four clips. The moving-tree clip is a counterexample for median-scale stability: its VDA-S median CV is higher than DA2-S. Indoor moving-video errors are substantially higher for both methods, and fine foliage and narrow chair structures remain visually difficult. Across the four runs, model-only inference speed was 3.89–5.19 selected FPS for VDA-S and 7.38–7.63 FPS for DA2-S; peak allocated VRAM was approximately 3071 and 292 MiB. Timing excludes decoding, metric computation, and file output.
+The moving-tree clip has higher median CV with VDA-S despite lower temporal MAE. See the [per-clip measurements](results/summary.csv).
 
-![RGB and fixed-range depth comparisons for all four clips](report/figures/video_depth_four_clips.png)
+### RTX A6000 inference efficiency
 
-The [per-frame median traces](report/figures/video_depth_median_traces.png), [summary CSV](results/summary.csv), and [four processed comparison videos](results/processed_videos/) are included. Full local runs additionally write per-pair errors (`temporal_pairs.csv`), frame medians (`frame_medians.csv`), raw depth arrays, selected-frame PNGs, and fixed-range comparison MP4s under `outputs/video_depth_self/`. The [LaTeX report section](report/video_depth_anything.tex) provides the analysis and limitations.
+Both Small models processed the same 229 frames from the four self-recorded clips using FP16 autocast. Each decoded frame was resized to 360 × 640 pixels before model preprocessing.
+
+| Model | Throughput (FPS) | Amortized time (ms/frame) | Peak allocated GPU memory (MiB) | Checkpoint size (MB) | Network input (W × H) |
+|---|---:|---:|---:|---:|---:|
+| Depth Anything V2 Small (frame-wise) | 22.09 | 45.28 | 291.9 | 99.22 | 392 × 700 |
+| Video Depth Anything Small | 11.08 | 90.27 | 3071.4 | 116.44 | 392 × 700 |
+
+Throughput is the total frame count divided by total model inference time. Each clip contributes its measured inference time and selected frame count. Timing excludes decoding, evaluation, and file output. Peak memory is the maximum PyTorch allocation across the four runs.
+
+On the A6000, Video Depth Anything reduced flow-aligned temporal error on all four clips. It took about twice as long per frame and used 10.5 times as much peak GPU memory as the frame-wise model.
+
+### Course clip comparison
+
+The four self-recorded clips form the primary evaluation. The supplementary course clip contains 70 frames at 24 fps. Both models received the same frames and shared a fixed display range within each clip. At frame 32 the elapsed time is 3.20 s for the self-recorded clips and 1.33 s for the course clip.
+
+![RGB and relative depth for five clips](report/figures/a6000_five_clips.png)
+
+![Frame median traces for five clips](report/figures/a6000_five_median_traces.png)
+
+On the course clip, flow-aligned MAE was 15.19557 for VDA-S and 0.08467 for DA2-S, with 27.4% mean common valid coverage. The small VDA-S clip normalization divisor (0.01375) amplifies differences. The rollercoaster median panel uses a logarithmic vertical axis. Course clip throughput was 4.29 fps for VDA-S and 11.80 fps for DA2-S. The primary efficiency table pools only the four self-recorded clips.
+
+[Four self-recorded comparison videos](results/processed_videos/) · [Course video and measurements](results/course/). With the downloaded run directories in place, run `python scripts/plot_a6000_clips.py` to regenerate both figures.
 
 ## Reproducibility
 
-The summary script checks source-video hashes, prediction shapes, evaluation-frame counts, per-pair metrics, and representative image dimensions. An independent rerun of `inside_move` matched both raw arrays, CSVs, and saved comparison frames exactly (25 of 25 stable checks). Measured runtimes are not expected to be identical. Full outputs are generated locally and excluded from the code repository; the included input MP4s, commands, figures, and compact results support reproduction.
+The summary script checks source-video hashes, prediction shapes, evaluation-frame counts, per-pair metrics, and representative image dimensions. Full outputs are generated locally and excluded from the code repository; the included input MP4s, commands, figures, and compact results support reproduction.
 
 ## References
 

@@ -1,7 +1,5 @@
-# Video-depth results
+# RTX A6000 results
 
-The [summary CSV](summary.csv) and [JSON](summary.json) report the four-clip VDA-S versus DA2-S comparison. They include frame counts, flow-aligned temporal error, common valid-pixel fraction, per-frame median variation, inference speed, peak allocated VRAM, and input-video hashes.
+The [CSV](summary.csv) and [JSON](summary.json) contain the four self-recorded clip measurements from the downloaded RTX A6000 manifests and per-frame evaluation files. The [experiment README](../README.md) documents model size, resolution, normalization and timing. The evaluation and rendering commands regenerate the figures and RGB/depth comparison videos from the matching run.
 
-The [processed videos](processed_videos/) show RGB, VDA-S, and DA2-S side by side for every selected frame. Each clip uses one color range shared by both methods and fixed across time. Colors represent **relative depth**, not metres. Input MP4s are included in [self_video](../self_video/). The complete floating-point maps and detailed frame-level CSVs can be regenerated using the [experiment commands](../README.md); they are excluded from version control.
-
-These artifacts document the video-depth comparison. They do not contain an application output such as a point cloud or depth-aware rendering.
+[Four self-recorded comparison videos](processed_videos/) · [Course clip comparison](course/davis_rollercoaster.mp4) · [Course clip metrics](course/davis_rollercoaster.json). The course clip is evaluated separately at 24 fps.

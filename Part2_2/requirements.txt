@@ -1,4 +1,4 @@
-# Install after torch==2.5.1+cu118 and torchvision==0.20.1+cu118.
+# Install after torch==2.5.1+cu124 and torchvision==0.20.1+cu124.
 # xformers is optional and was not needed for the verified runs.
 numpy==1.26.2
 matplotlib==3.8.2

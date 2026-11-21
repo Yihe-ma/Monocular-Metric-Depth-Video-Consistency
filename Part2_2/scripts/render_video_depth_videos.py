@@ -1,6 +1,7 @@
 """Render fixed-scale RGB/VDA/DA2 MP4 comparisons from saved real runs."""
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -16,12 +17,17 @@ NAMES = ("tree_stastic", "tree_move", "inside_stastic", "inside_move")
 
 
 def main() -> None:
-    for name in NAMES:
-        folder = ROOT / "outputs" / "video_depth_self" / name
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runs", type=Path, default=ROOT / "outputs/video_depth_self")
+    parser.add_argument("--clips", nargs="+", default=NAMES)
+    parser.add_argument("--destination", type=Path)
+    args = parser.parse_args()
+    for name in args.clips:
+        folder = args.runs / name
         info = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         source = ROOT / "self_video" / f"{name}.mp4"
         assert sha256(source) == info["source_sha256"], name
-        frames, fps, stride = read_frames(source, 64, 640, 10)
+        frames, fps, stride = read_frames(source, info["frames"], max(info["height"], info["width"]), info["fps"])
         assert len(frames) == info["frames"] and stride == info["decode_stride"] and fps == info["fps"], name
         with np.load(folder / "raw_depths.npz") as depths:
             vn, _ = normalized(depths["vda"])
@@ -29,7 +35,8 @@ def main() -> None:
         assert vn.shape == dn.shape == frames.shape[:3], name
         lo, hi = info["visualization_range_shared"]
         h, w = frames.shape[1:3]
-        output = folder / "comparison_video.mp4"
+        output = args.destination / f"{name}.mp4" if args.destination else folder / "comparison_video.mp4"
+        output.parent.mkdir(parents=True, exist_ok=True)
         writer = cv2.VideoWriter(str(output), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w * 3, h + 28))
         if not writer.isOpened():
             raise RuntimeError(f"Could not create {output}")

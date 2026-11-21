@@ -1,0 +1,64 @@
+{
+  "source_sha256": "7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8",
+  "source_kind": "Course-provided DAVIS rollercoaster clip",
+  "frames": 70,
+  "height": 360,
+  "width": 640,
+  "fps": 24.0,
+  "decode_stride": 1,
+  "input_size": 392,
+  "device": "cuda",
+  "precision": "FP16 autocast",
+  "normalization": "one positive-pixel median per whole clip per model; visualization and temporal metrics only",
+  "raw_output_units": "relative; not metres",
+  "visualization_range_shared": [
+    0.0,
+    296.76315551757807
+  ],
+  "evaluation_frames": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56,
+    64,
+    69
+  ],
+  "flow": "Farneback forward-backward, <1 px consistency on <=320 px-wide frames; common positive finite support; no per-frame scale fitting",
+  "vda_raw_median": 0.01375102810561657,
+  "da2_raw_median": 1.4455788135528564,
+  "vda_flow_mae_mean": 15.195573046587516,
+  "da2_flow_mae_mean": 0.0846661045283511,
+  "vda_frame_median_cv": 1.3305440059897158,
+  "da2_frame_median_cv": 0.03987373202979222,
+  "performance": {
+    "video_depth_anything": {
+      "seconds": 16.3217366267927,
+      "fps": 4.2887593152981385,
+      "amortized_ms_per_frame": 233.16766609703856,
+      "peak_allocated_mib": 3071.43212890625,
+      "checkpoint": "video_depth_anything_vits.pth",
+      "checkpoint_bytes": 116440756,
+      "checkpoint_sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609"
+    },
+    "depth_anything_v2": {
+      "seconds": 5.931714694947004,
+      "fps": 11.800972164023712,
+      "amortized_ms_per_frame": 84.73878135638577,
+      "peak_allocated_mib": 291.8603515625,
+      "checkpoint": "depth_anything_v2_vits.pth",
+      "checkpoint_bytes": 99218434,
+      "checkpoint_sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378"
+    }
+  },
+  "torch": "2.5.1+cu124",
+  "opencv": "4.11.0",
+  "gpu": "NVIDIA RTX A6000",
+  "official_repository_commits": {
+    "VDA": "4f5ae23172ba60fd7bc11ef671cca678842c7072",
+    "DA2": "a561b849ebae10a6f5ef49e26c83cbbcd36c71bf"
+  }
+}
