@@ -1,0 +1,27 @@
+{
+  "part2": "/data/disk1/home/yma775/part22_course",
+  "self_cache": null,
+  "course_cache": null,
+  "course_videos": null,
+  "dynamic_cache": "/data/disk1/home/yma775/Part3/cache",
+  "dynamic_videos": "/data/disk1/home/yma775/Part3/data/dynamic_videos",
+  "clips": [
+    "bmx-trees",
+    "tennis"
+  ],
+  "output": "/data/disk1/home/yma775/Part3/outputs/a6000_dynamic",
+  "alpha": 0.5,
+  "fb_px": 1.0,
+  "photo_sigma": 0.1,
+  "repeats": 3,
+  "boundaries": null,
+  "edge_jump": 0.05,
+  "edge_tolerance": 2,
+  "gpu": "NVIDIA RTX A6000",
+  "torch": "2.5.1+cu124",
+  "cuda": "12.4",
+  "opencv": "4.11.0",
+  "numpy": "1.26.2",
+  "python": "3.11.18",
+  "opencv_threads": 1
+}

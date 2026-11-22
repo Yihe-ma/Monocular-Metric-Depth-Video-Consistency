@@ -1,0 +1,18 @@
+[
+  {
+    "clip": "bmx-trees",
+    "frames": 80,
+    "cache_sha256_verified": true,
+    "methods": 6,
+    "metrics_recomputed_from_tables": true,
+    "arrays_validated": true
+  },
+  {
+    "clip": "tennis",
+    "frames": 70,
+    "cache_sha256_verified": true,
+    "methods": 6,
+    "metrics_recomputed_from_tables": true,
+    "arrays_validated": true
+  }
+]
