@@ -17,6 +17,33 @@ All fusion variants start with the same DA2 frame. The update is current + weigh
 
 Compare adjacent rows to isolate smoothing, motion compensation, rejection and confidence respectively. Evaluate both static clips and both moving clips. Preserve the spelling `stastic` used by the source files. Examine per-clip results before averaging. The course rollercoaster is a separate stress test.
 
+## Parameter selection and ablation rationale
+
+The experiment uses fixed heuristic settings selected before the reported dynamic-sequence runs. The settings provide an interpretable starting point for controlled module comparisons. Parameter sensitivity and optimality have not been established. The project specifies flow warping, forward–backward rejection and confidence-weighted fusion; the numerical defaults below are implementation choices made by the team.
+
+| Parameter | Default | Selection rationale and consequence |
+|---|---|---|
+| Maximum history weight, --alpha | 0.5 | Assign equal weight to the current prediction and accepted history in A1–A3. This provides a transparent starting balance between temporal smoothing and responsiveness. A larger value retains more history and can prolong motion errors. |
+| Fusion round-trip threshold, --fb-px | 1.0 pixel | Require the backward flow followed by sampled forward flow to return within one pixel at the full decoded fusion resolution. This rejects geometrically inconsistent history. The threshold controls the trade-off between acceptance and rejection. It is a proxy for correspondence reliability. |
+| Photometric decay scale, --photo-sigma | 0.1 | Use a fixed decay scale for the absolute grayscale difference after warping, with intensities divided by 255. A4 progressively reduces history weight as appearance disagreement grows. Brightness changes and repeated textures can make this confidence estimate unreliable. |
+| Evaluation round-trip threshold | 1.0 pixel | Keep the evaluation mask fixed for all methods on frames resized to at most 320 pixels wide. This is measured at the evaluation resolution, independently of the fusion threshold. |
+
+At each pixel, the update is D_fused = (1 - w) × D_current + w × D_history. D_history is the previous fused result, so older observations contribute recursively. In A4, accepted pixels use w = alpha × exp(-r / sigma), where r is the aligned grayscale residual on a 0–1 scale. With the defaults, residuals of 0, 0.05, 0.10 and 0.20 produce weights of approximately 0.500, 0.303, 0.184 and 0.068. Rejected correspondences receive zero history weight.
+
+| Controlled comparison | Experimental question |
+|---|---|
+| A0 → A1 | How much does recursive temporal averaging change flicker and frame-median variation? |
+| A1 → A2 | Does motion compensation improve temporal agreement compared with averaging at fixed pixel locations? |
+| A2 → A3 | What changes when round-trip inconsistency rejects unreliable history? |
+| A3 → A4 | What additional effect comes from reducing accepted history according to appearance agreement? |
+| A0–A4 versus VDA | How does lightweight post-processing compare with the reproduced temporal model under the same evaluation protocol? |
+
+All variants share the original DA2 predictions, initialization, frames and normalization scale. Changing the variant enables one additional component, with the other settings held fixed across clips. Evaluation uses common support, and visualizations use a fixed shared range. Confidence weighting also lowers the average history contribution, so A3 → A4 measures the combined effect of adaptive weighting and reduced smoothing. A future matched-mean-weight control would help distinguish these effects.
+
+The current fixed-parameter study establishes the effect of the implemented components on the two tested dynamic sequences. The saved macro averages show temporal MAE of 0.057985 for A0, 0.034035 for A2, 0.038504 for A4 and 0.028291 for VDA. A2 reduces this error by approximately 41.3% relative to A0, while A4 reduces it by 33.6%. A3 and A4 have higher temporal error than A2 under these settings. Any proposed benefit at occlusions or boundaries requires supporting visual or independent boundary evidence.
+
+The results support conclusions restricted to the tested clips and fixed settings. A parameter sweep remains future work. Candidate one-variable comparisons are alpha in {0.25, 0.5, 0.75}, fusion round-trip threshold in {0.5, 1.0, 2.0} pixels, and sigma in {0.05, 0.1, 0.2}. If parameters are selected using development clips, assess the selected configuration on separate clips and retain the fixed evaluation protocol.
+
 ## Inputs and environment
 
 Use the existing Linux Part 2.2 environment (Python 3.11, PyTorch 2.5.1+cu124, NumPy 1.26.2, OpenCV 4.11.0) and an available CUDA device. The script reuses the decoding, hashing and normalization functions from `video_depth/run.py` in the directory passed as `--part2`. The original checkpoints were used to create the cached depth maps. No weight downloads or additional Python packages are needed in that environment.
