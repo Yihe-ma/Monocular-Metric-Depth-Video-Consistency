@@ -8,11 +8,11 @@ We investigate a training-free, causal flow-guided fusion method to reduce tempo
 
 We evaluate on two dynamic clips (`bmx-trees` and `tennis`). Our ablation study demonstrates a clear efficiency-accuracy trade-off:
 
-![Trade-off Plot](results/tradeoff_plot.png)
+![tradeoff_plot](tradeoff_plot.png)
 *(Bubble size represents GPU memory usage. A2 offers the best balance of temporal accuracy and computational cost.)*
 
 ### Quantitative Metrics
-| Method | Temporal MAE ¡ý | Frame Median CV ¡ý | Estimated FPS ¡ü | Peak GPU Memory (MiB) ¡ý |
+| Method | Temporal MAE  | Frame Median CV | Estimated FPS  | Peak GPU Memory (MiB)  |
 | :--- | :---: | :---: | :---: | :---: |
 | **A0 (Baseline DA2)** | 0.0580 | 0.1127 | **15.6** | **~292** |
 | **A1 (Direct Avg)** | 0.0405 | 0.0939 | 15.5 | ~292 |
