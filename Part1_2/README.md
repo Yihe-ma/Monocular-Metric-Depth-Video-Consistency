@@ -39,7 +39,7 @@ Input video categories:
 1. **Self-recorded clips**: indoor static / moving, outdoor static / moving
 2. **Public dynamic clips**: `bmx-trees`, `tennis`, `DAVIS`
 
-Place all self-recorded videos under `data/input/`. Outputs are written to `output_depth/`.
+Place all self-recorded videos under `input/`. Outputs are written to `output_depth/`.
 
 ## Method
 
@@ -71,25 +71,6 @@ $$
 
 **Sky anomaly fix**: the median is computed only over foreground pixels ($D > 0.1$), excluding near-zero overexposed sky regions that would otherwise collapse the median to zero.
 
-## Usage
-
-```bash
-# Smoke test on a single clip
-python -m scripts.eval_temporal --clip indoor_moving --output outputs/smoke
-
-# Full evaluation across all clips
-python -m scripts.eval_temporal --output outputs/baseline
-
-# DAVIS clip with sky-filter correction
-python -m scripts.davis_fixed_eval --output outputs/davis_corrected
-```
-
-Outputs per run:
-
-- `metrics_temporal.csv`: F2F, OPW, scale drift, FPS, peak GPU memory
-- Raw depth maps saved as `.npz`
-- Colored depth visualizations and comparison figures
-
 ## Key Results
 
 Lower is better for F2F / OPW / Drift%; higher is better for FPS.
@@ -116,7 +97,7 @@ Lower is better for F2F / OPW / Drift%; higher is better for FPS.
 - Motion blur and dis-occlusion in dynamic sequences
 - Large camera motion: unconstrained scale drift due to per-frame independent inference
 
-Qualitative figures and the DAVIS before/after drift curves are located in `results/`.
+Qualitative figures and the DAVIS before/after drift curves are located in `results/`, together with other outputs.
 
 ## Reproducibility
 
@@ -138,6 +119,5 @@ Follow-up work:
 
 - Depth Anything V2 (NeurIPS 2024)
 - Farneback dense optical flow (OpenCV)
-- AIAA 3201 Spring 2027 Project 3 specification
 
 
