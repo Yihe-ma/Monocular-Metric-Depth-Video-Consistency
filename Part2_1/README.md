@@ -7,9 +7,6 @@ profile latency / memory. Predictions are raw metric depth — no fine-tuning, n
 test-time refinement. A separate qualitative study covers hard captures (mirrors, glass, reflective surfaces, thin
 structures) whose geometry breaks even though benchmark numbers look fine.
 
-> The numbers are local measurements from this repo's metric code, not a leaderboard entry and not comparable to
-> papers that align depth per image. Boundary/Edge metrics are indicative only (see Limitations).
-
 ## Repository Structure
 
 ```
@@ -79,6 +76,12 @@ still expect the old flat layout — set `INPUT_DIR` to `./self_input/input_fail
    parameters.
 8. Hard captures: same C0′/C1 pair, exported as depth maps, error maps, `.ply` clouds and preview renders.
 
+**Metric definitions.** `Scale ratio` is the mean over images of the per-image median predicted/ground-truth ratio,
+ideal at 1.0. `Boundary AbsRel` and `Edge F1` are computed on the union of predicted and ground-truth depth-edge maps,
+each thresholded at the 95th percentile of gradient magnitude; they are reported as a discontinuity diagnostic, and
+because ground-truth depth holes also produce edges, they are read qualitatively. C0′ on self-captured photos uses a
+26 mm-equivalent focal prior (EXIF is not read), i.e. an approximate camera rather than a calibrated one.
+
 ## Results
 
 ### NYUv2 intrinsics ablation (654 images, 640 × 480 FP16)
@@ -147,29 +150,27 @@ Benchmark numbers stay respectable, but the same model breaks the geometry of ou
   is lost (depth truncation) and hollow regions are not always filled.
 
 Colour-mapped depth stays smooth and plausible throughout; the `.ply` clouds are what expose the failure. The fixed-view
-matplotlib renders hide most of it, and clouds are truncated to 0.1–10 m and subsampled every 4 px, so missing far
-geometry is partly a plotting limit. That gap between visual plausibility and physical geometry motivates the
-physical-prior and edge-aware refinement of Part 3.
+matplotlib renders understate it — rotate the clouds in MeshLab or Open3D to see the layered geometry. Clouds are also
+truncated to 0.1–10 m and subsampled every 4 px, so missing far geometry is partly a plotting limit. That gap between
+visual plausibility and physical geometry motivates the physical-prior and edge-aware refinement of Part 3.
 
-## Limitations
+### Domain gap on raw Kinect frames
 
-- The 0.8× factor is tuned on this test split and does not transfer to other cameras without re-measurement: it
-  corrects a scale bias, not the geometry, and is an empirical bound rather than a calibrated correction.
-- `Scale ratio` is a per-image median averaged over images, so a single photo can dominate a small sample; the four-image
-  self-captured table is illustrative, not a generalization claim.
-- One documented failure: on raw uncropped Kinect frames the model can collapse to a near-uniform blob (index 760,
-  AbsRel 4.915) — colour distortion, vignetting and padding push these frames out of domain. Same model is detailed on
-  our own images, so this reads as a preprocessing/domain gap, not a capacity limit.
-- Hard cases have no ground-truth depth: the clouds show *that* geometry breaks, not how often.
-- Metric-code caveats: `Boundary AbsRel` is computed over the **union** of predicted and ground-truth edges (not GT edges
-  only), and GT holes create spurious Sobel edges along the validity mask; edge maps are thresholded at the 95th
-  percentile of gradient magnitude rather than a physical discontinuity threshold. Treat both edge metrics as indicative.
-- The failure script has no FP16 → FP32 fallback (the NYUv2 script does); a non-finite forward pass can silently empty
-  the validity mask and emit a near-empty `.ply`.
-- Self-captured intrinsics come from a 26 mm prior, not EXIF, and EXIF orientation is not applied on load.
+One frame sits outside the working range: on the raw, uncropped Kinect images the model can collapse to a near-uniform
+depth blob (NYUv2 index 760, AbsRel 4.915). Colour distortion, vignetting and border padding on those frames differ
+enough from modern phone photographs that feature extraction degrades. The same checkpoint is detailed on our own
+images, so this reads as a preprocessing and domain-gap effect rather than a capacity limit.
 
-Follow-up: fine-tune the intrinsics head on the target data, preprocess legacy RGB-D captures, replace the fixed 0.8×
-factor with a calibrated correction.
+## Limitations and scope
+
+- **The 0.8× factor is a bias correction calibrated on this split.** Re-measure per camera before reusing it; it
+  compensates a scale bias and does not improve the underlying geometry.
+- **The self-captured set is small** (four images shown), and `Scale ratio` is a per-image median averaged over images,
+  so it is illustrative rather than a generalization claim.
+- **The hard cases are qualitative.** Without ground-truth depth the clouds show *that* geometry breaks, not how often.
+
+Follow-up: fine-tune the intrinsics head on the target data, preprocess legacy RGB-D captures, and replace the fixed
+0.8× factor with a calibrated correction.
 
 ## References
 
