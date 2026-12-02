@@ -1,7 +1,7 @@
 # Part 1.2 — Monocular Frame Baseline: Temporal Consistency
 
 The baseline in this module runs **Depth Anything V2-Small** independently on every frame, producing per-frame
-*relative* depth. We then measure how unstable that depth is over time — flicker, scale drift and
+relative depth. We then measure how unstable that depth is over time — flicker, scale drift and
 flow-warped error — on self-recorded clips (static vs. moving camera) and public dynamic clips
 (`bmx-trees`, `tennis`, `DAVIS`). No temporal state, no test-time scale-and-shift alignment is applied.
 
@@ -19,7 +19,7 @@ foreground-median filtering, implemented in `scripts/davis_fixed_eval.py`.
   sequence before evaluating.
  - Optical flow is computed with **OpenCV Farneback**, not RAFT / FlowFormer. Farneback loses accuracy
    under large motion and around occlusion boundaries, which inflates OPW in fast-moving clips.
- - What *is* trustworthy: the **trend** (moving camera ≫ static camera; thin-structure fast motion
+ - What is trustworthy: the **trend** (moving camera to static camera; thin-structure fast motion
    worst) and all **visualizations** (depth videos, difference heatmaps, drift curves), which show the
    flicker / rescaling artifacts directly.
 
