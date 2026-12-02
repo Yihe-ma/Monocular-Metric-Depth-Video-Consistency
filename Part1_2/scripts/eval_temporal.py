@@ -13,7 +13,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from depth_anything_v2.dpt import DepthAnythingV2
 
-# ===================== 配置区 =====================
+# ==========================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 INPUT_FOLDER = os.path.join(BASE_DIR, "input")  # 自拍动静视频
@@ -182,7 +182,7 @@ def process_video(video_path_or_dir, save_dir, prefix, model):
     print(
         f"[{prefix.upper()}] Efficiency: FPS={fps:.2f}, Latency={np.mean(inference_times) * 1000:.2f}ms, Peak GPU Memory={peak_mem:.2f}MB")
 
-    # 生成报告用的定性拼图 (RGB 与 Depth 交错)
+    # 生成报告用的定性拼图
     if qualitative_frames:
         generate_qualitative_figure(qualitative_frames, save_dir, f"{prefix}_qualitative.png")
 
@@ -328,7 +328,7 @@ if __name__ == "__main__":
     print("=" * 50)
 
     if os.path.exists(DAVIS_VIDEO):
-        print("-> 正在处理 davis_rollercoaster.mp4")
+        print("正在处理 davis_rollercoaster.mp4")
         out_dir = os.path.join(OUTPUT_ROOT, "teacher_data", "davis_rollercoaster")
         davis_data = process_video(DAVIS_VIDEO, out_dir, "davis", model)
         generate_single_figures("DAVIS Rollercoaster", out_dir, davis_data)
@@ -338,7 +338,7 @@ if __name__ == "__main__":
         clip_folders = [d for d in os.listdir(DYNAMIC_CLIPS_DIR)
                         if os.path.isdir(os.path.join(DYNAMIC_CLIPS_DIR, d)) and not d.endswith('_mask')]
         for clip_name in clip_folders:
-            print(f"-> 正在处理 dynamic_clips/{clip_name} ")
+            print(f"正在处理 dynamic_clips/{clip_name} ")
             clip_path = os.path.join(DYNAMIC_CLIPS_DIR, clip_name)
             out_dir = os.path.join(OUTPUT_ROOT, "teacher_data", clip_name)
             clip_data = process_video(clip_path, out_dir, clip_name, model)
