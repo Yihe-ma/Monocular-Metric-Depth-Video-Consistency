@@ -1,25 +1,20 @@
-# Stereo Geometry and Temporally Consistent Depth
+# Monocular Metric Depth and Video Consistency
 
-This repository contains two reproducible computer-vision experiments: calibrated stereo depth from rectified image pairs, and temporally consistent monocular video depth. Each experiment has its own environment specification, data instructions, evaluation commands, results, and report section.
+We evaluate calibrated stereo, single-image depth and temporal consistency, then test whether optical-flow fusion improves frame-wise video predictions.
 
-| Experiment | Method | Documentation | Representative output |
-|---|---|---|---|
-| [Part 1.1](Part1_1/README.md) | OpenCV StereoBM and StereoSGBM on Middlebury Stereo v3 | [Setup and evaluation](Part1_1/README.md) | [Disparity and depth comparison](Part1_1/report/figures/adirondack_sgbm.png) |
-| [Part 2.2](Part2_2/README.md) | Video Depth Anything Small versus frame-wise Depth Anything V2 Small | [Setup and evaluation](Part2_2/README.md) | [Four-clip A6000 results](Part2_2/results/summary.csv) |
+| Experiment | Method and measurements |
+|---|---|
+| [Classical stereo](Part1_1/README.md) | Middlebury disparity, metric depth, coverage and CPU efficiency |
+| [Frame-wise depth](Part1_2/README.md) | Monocular relative depth, flicker and scale drift |
+| [Single-image metric depth](Part2_1/README.md) | UniDepthV2, camera intrinsics and NYUv2 accuracy |
+| [Video depth](Part2_2/README.md) | Video Depth Anything versus frame-wise Depth Anything V2 on matched frames |
+| [Flow-guided fusion](Part3/README.md) | Controlled temporal fusion ablations on two dynamic clips |
+| [Application demos](demo/) | 2.5D parallax videos and point clouds |
 
-## Repository layout
+Each experiment links its dependencies, input preparation and evaluation commands. Classical stereo uses calibrated image pairs. Video inference uses released Small checkpoints, and fusion reuses their cached predictions without additional training.
 
-```text
-Part1_1/  stereo code, Middlebury preparation, tests, report, selected results
-Part2_2/  video code, four input clips, tests, report, selected results
-```
+## Representative results
 
-Commands in each experiment's README are run from that experiment's directory. Neither experiment trains a model: Part 1.1 uses classical stereo matchers, while Part 2.2 evaluates released pretrained checkpoints.
-
-## Data and artifacts
-
-The four short input MP4 clips, representative figures and summary tables are included. Middlebury image archives, pretrained checkpoints, complete raw prediction arrays, upstream repository clones, and local Python environments are excluded from version control. The experiment READMEs document how to obtain inputs and regenerate outputs. [Part 1.1 results](Part1_1/results/README.md) and [Part 2.2 results](Part2_2/results/README.md) describe the published artifacts and their interpretation.
-
-## Scope
-
-Part 1.1 produces calibrated depth in metres. Part 2.2 uses **relative-depth** checkpoints; its values and colors do not represent measured metres. The two experiments are independent components of a larger depth-estimation system and do not constitute the complete system or an application demo.
+- [Middlebury disparity, depth and validity](Part1_1/report/figures/adirondack_sgbm.png) and [accuracy and timing tables](Part1_1/results/).
+- [Video predictions on five clips](Part2_2/report/figures/a6000_five_clips.png), [self-recorded comparison videos](Part2_2/results/processed_videos/) and [course clip](Part2_2/results/course/).
+- [Fusion ablation](Part3/results/ablation_metrics.png) and [per-clip quality and efficiency](Part3/results/per_clip.csv).

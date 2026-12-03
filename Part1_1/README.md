@@ -69,7 +69,7 @@ Filtering reduces error on retained pixels but also reduces coverage; the two qu
 
 ![RGB, disparity, depth, validity, and error for Adirondack](report/figures/adirondack_sgbm.png)
 
-Additional figures: [depth sensitivity](report/figures/sensitivity.png) and [failure examples](report/figures/failure_crops.png). A full run also writes `run_manifest.json`, per-scene metrics and timings, raw `.npz` arrays, disparity `.pfm` maps, validity masks, comparison PNGs, and metric colored `.ply` point clouds under `outputs/baseline/`. The [report section](report/classical_stereo.tex) describes the protocol and limitations in detail.
+Additional figures: [depth sensitivity](report/figures/sensitivity.png) and [failure examples](report/figures/failure_crops.png). A full run also writes `run_manifest.json`, per-scene metrics and timings, raw `.npz` arrays, disparity `.pfm` maps, validity masks, comparison PNGs, and metric colored `.ply` point clouds under `outputs/baseline/`.
 
 ## Reproducibility and limitations
 
@@ -79,7 +79,6 @@ Two independent full runs and two one-scene runs produced identical prediction a
 
 - [Middlebury Stereo v3](https://vision.middlebury.edu/stereo/submit3/) and its [calibration notes](https://vision.middlebury.edu/stereo/data/scenes2014/).
 - [OpenCV StereoBM](https://docs.opencv.org/4.x/d9/dba/classcv_1_1StereoBM.html) and [StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html).
-- Bibliographic entries used in the [LaTeX report section](report/classical_stereo.bib).
 
 
 ## Course server inference efficiency
