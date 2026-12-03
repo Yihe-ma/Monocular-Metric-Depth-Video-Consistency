@@ -1,13 +1,13 @@
 # Part 3: Flow-Guided Fusion for Temporally Consistent Depth
 
-Code and results for Part 3 (Exploration) of the Monocular Metric Depth project. Part 2.2 predicted each frame
-independently with Depth Anything V2 (DA2), so sequences flicker; this part tests whether reusing the previous
-estimate stabilises them without training anything. Outputs are depth sequences and visual comparisons only — no
-point clouds, no 3D reconstruction.
+We test whether reusing past predictions improves the temporal stability of the frame-wise Depth Anything V2 (DA2)
+baseline from Part 2.2. The fusion uses cached predictions and requires no additional training. Its outputs are
+relative-depth sequences and visual comparisons.
 
 ## Controlled comparisons
 
-Each row adds exactly one component to the row above it.
+The A0–A4 sequence adds history averaging, motion compensation, forward–backward rejection, and photometric
+weighting in stages. Video Depth Anything (VDA) provides a separate reference.
 
 | Method | History used at frame t | Weight |
 |---|---|---|
@@ -20,7 +20,9 @@ Each row adds exactly one component to the row above it.
 
 ## Results
 
-Two dynamic clips (`bmx-trees`, 80 frames; `tennis`, 70), one shared mask for all methods, error computed at ≤320 px.
+The evaluation covers two dynamic clips, `bmx-trees` (80 frames) and `tennis` (70 frames), with a shared valid-pixel
+mask across methods. Temporal MAE is computed at an evaluation width of up to 320 pixels and averaged equally across
+the two clips. Estimated serial FPS combines cached inference time and measured fusion time.
 
 | Method | Temporal MAE | Frame-median CV (bmx / tennis) | Serial FPS |
 |---|---|---|---|
@@ -34,10 +36,12 @@ Two dynamic clips (`bmx-trees`, 80 frames; `tennis`, 70), one shared mask for al
 ![Ablation metrics](results/ablation_metrics.png)
 *Left: flow-aligned temporal MAE. Right: frame-median coefficient of variation (drift).*
 
-**A1** kills the flicker (0.058 → 0.040) and drifts least of the fusion variants, but ghosts moving objects.
-**A2** is the best fusion variant: **−41.3%** against A0, because it follows the pixels instead of averaging them.
-**A3/A4** reject valid history during fast motion, so they give back part of that gain (0.035, 0.038).
-**VDA** is the ceiling at 0.0283 — for a much higher price.
+A1 reduced temporal MAE from 0.0580 to 0.0405 and had the lowest mean frame-median CV among the fusion variants.
+Motion-compensated A2 achieved the lowest temporal MAE among A0–A4 at 0.0340, a 41.3% reduction from A0.
+Adding forward–backward rejection and photometric weighting yielded 0.0353 for A3 and 0.0385 for A4 on these clips
+with the tested parameters. VDA achieved the lowest observed temporal MAE (0.0283) and had the lowest estimated
+serial throughput among the evaluated methods (5.2 FPS). [Ablation summary](results/macro_means.csv) ·
+[Per-clip measurements](results/per_clip.csv)
 
 ![Trade-off](results/tradeoff_plot.png)
 *Temporal MAE vs. serial FPS. Bubble = GPU memory, but VDA's 3056 MiB is full inference while A1–A4 show only the
@@ -51,14 +55,17 @@ Two dynamic clips (`bmx-trees`, 80 frames; `tennis`, 70), one shared mask for al
 ![tennis, frame 40](results/tennis/comparison_0040.png)
 *Same panel for `tennis`, frame 40.*
 
-- **Ghosting:** A1 and A2 double-expose the previous frame; A3/A4 restore one silhouette but stay softer on thin
-  structures than VDA.
-- **Disocclusions:** newly exposed surfaces fail the round-trip check and keep their unfused estimate; Farnebäck
-  mis-warps fast limbs.
-- **Texture:** A4's photometric term is unreliable on the graffiti wall, where a small residual is not a misalignment.
+- **Ghosting** can appear when averaging across motion boundaries. The comparison panels illustrate the behavior of
+  each variant on moving objects and thin structures.
+- **Disocclusion** can lead to inconsistent forward and backward flow. When the round-trip check rejects a match,
+  A3 and A4 retain the current frame's estimate at that pixel.
+- **Photometric agreement** provides a local confidence cue. Similar intensities can occur even when an estimated
+  correspondence is inaccurate.
 
-Relative-depth stability is not metric accuracy, and fusion and evaluation share one flow field, so smoothness can
-flatter the scores; boundary labels would be the independent check, and the course masks are not a substitute.
+Fusion computes Farnebäck flow at the decoded frame resolution (432 × 240 for these clips). Temporal evaluation
+computes Farnebäck flow independently on frames resized to 320 pixels wide. Flow-aligned MAE measures local
+consistency in relative depth and can favor smoother predictions. Assessing boundary preservation would require
+independent depth-boundary annotations.
 
 ## Repository layout
 
