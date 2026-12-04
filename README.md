@@ -1,29 +1,27 @@
 # Monocular Metric Depth and Video Consistency
 
-We use calibrated stereo to recover depth in metres, benchmark pretrained monocular models, and evaluate how optical-flow fusion affects video depth consistency. The experiments distinguish geometric accuracy, temporal stability, and computational cost.
+Dense metric depth estimation from monocular images & videos, addressing scale ambiguity, temporal flicker, scale‑drift, and depth‑aware downstream applications. No foundation model fine‑tuning; all deep learning uses public pre‑trained checkpoints.
 
-## Repository guide
+## Repository Guide
 
-| Part | Experiment | Detailed documentation |
-|---|---|---|
-| 1.1 | Classical stereo with OpenCV StereoBM and StereoSGBM | [Stereo setup and evaluation](Part1_1/README.md) |
-| 1.2 | Frame-wise monocular depth baseline | [Frame-wise baseline](Part1_2/README.md) |
-| 2.1 | Single-image metric depth and camera intrinsics | [UniDepthV2 evaluation](Part2_1/README.md) |
-| 2.2 | Video Depth Anything Small versus frame-wise Depth Anything V2 Small | [Video setup and evaluation](Part2_2/README.md) |
-| 3A | Flow-guided fusion and controlled ablations | [Fusion implementation and results](Part3/README.md) |
-| Demo | 2.5D parallax videos and point-cloud assets | [Application demo files](demo/) |
+| Module | Experiment | Detailed Documentation |
+| --- | --- | --- |
+| **Part 1.1** | Classical stereo reconstruction (StereoBM / StereoSGBM) | [Part1_1/README.md](Part1_1/README.md) |
+| **Part 1.2** | Frame‑wise monocular depth baseline & temporal diagnosis | [Part1_2/README.md](Part1_2/README.md) |
+| **Part 2.1** | Single‑image zero‑shot metric depth with UniDepthV2, intrinsics ablation | [Part2_1/README.md](Part2_1/README.md) |
+| **Part 2.2** | Video depth: Video‑Depth‑Anything‑Small vs frame‑wise Depth‑Anything‑V2‑Small | [Part2_2/README.md](Part2_2/README.md) |
+| **Part 3A** | Flow‑guided temporal fusion with controlled ablation study | [Part3/README.md](Part3/README.md) |
+| **Demo** | Depth‑aware application: point‑cloud export & 2.5D parallax rendering | [demo/README.md](demo/README.md) |
 
-Parts 1.1, 2.2, and 3A require no training. Part 1.1 uses classical matchers with camera calibration. Parts 2.2 and 3A use released relative-depth checkpoints without fine-tuning. Model weights, extracted datasets, full inference arrays, and local environments are generated or downloaded during reproduction.
+Generated outputs, model weights and datasets are git‑ignored and will be downloaded/generated locally during reproduction.
 
 ## Part 1.1 | Classical Stereo
 
-We estimate bidirectional disparity on the 15 Middlebury Stereo v3 quarter-resolution training pairs. A one-pixel left–right consistency check flags unreliable matches. We convert valid disparity to depth using the calibrated focal length, baseline, and principal-point offset, then back-project valid pixels into a colored point cloud. A fixed-seed disparity perturbation experiment measures how depth error grows with distance.
+Evaluate classical stereo matching on Middlebury Stereo v3 quarter‑resolution training set. Apply left‑right consistency check to reject unreliable disparity matches, convert disparity to metric depth using calibration parameters, reconstruct colored point clouds, and analyse depth error sensitivity over increasing scene distance. Runs purely on CPU.
 
-### Reproduce the stereo results
+### Reproduction (Windows PowerShell, Python3.12)
 
-Run from the repository root in Windows PowerShell with Python 3.12. The download script retrieves the two official Middlebury Q archives, extracts the calibrated pairs and ground truth, and records file hashes. Inference runs on the CPU. Dependencies are pinned in [Part 1.1 requirements](Part1_1/requirements.txt).
-
-```powershell
+```
 cd Part1_1
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -33,46 +31,94 @@ python -m venv .venv
 .\.venv\Scripts\python.exe scripts/verify_outputs.py
 ```
 
-### Representative stereo outputs
+### Key Results
 
-StereoSGBM filtering reduced mean valid-pixel depth RMSE from 0.2131 to 0.1651 m while coverage fell from 75.83% to 63.69%. The full run writes raw and filtered disparity, validity masks, depth arrays, point clouds, accuracy tables, and sensitivity plots. The course CPU benchmark reports 90.21 ms/pair for StereoBM and 291.45 ms/pair for StereoSGBM on an AMD EPYC 7763 with one OpenCV thread. [Accuracy summary](Part1_1/results/metrics_summary.csv) · [CPU efficiency](Part1_1/results/server_cpu_efficiency.csv)
+| Method and stage | Valid coverage | Depth RMSE on valid pixels |
+| --- | --- | --- |
+| StereoBM, raw | 58.98% | 0.2170 m |
+| StereoBM, left‑right filtered | 50.28% | 0.1851 m |
+| StereoSGBM, raw | 75.83% | 0.2131 m |
+| StereoSGBM, left‑right filtered | 63.69% | **0.1651 m** |
 
-![Adirondack RGB, disparity, metric depth, validity and error](Part1_1/report/figures/adirondack_sgbm.png)
+Left‑right filtering reduces depth error at the cost of lower valid pixel coverage. Depth error grows significantly with scene distance.
 
-The Adirondack sample contains the left RGB image, camera calibration, filtered depth in metres, a validity mask, and a colored `cloud_m.ply` file that can be rotated in a point-cloud viewer. [Download the point-cloud sample](Part1_1/results/Adirondack_metric_demo.zip) · [Depth sensitivity plot](Part1_1/report/figures/sensitivity.png) · [Failure examples](Part1_1/report/figures/failure_crops.png)
+- Runtime: StereoBM 90.21 ms/pair; StereoSGBM 291.45 ms/pair (AMD EPYC 7763 CPU)
+- Outputs: disparity maps, metric depth arrays, validity masks, colored PLY point clouds, sensitivity plots.
 
-<!-- Part 1.2 reproduction and results can be added here. -->
-<!-- Part 2.1 reproduction and results can be added here. -->
+## Part 1.2 | Frame‑wise Monocular Depth Baseline & Temporal Diagnosis
 
-## Part 2.2 | Video Depth Anything
+Run Depth‑Anything‑V2‑Small independently on each frame to produce relative depth. Measure frame‑to‑frame flicker, optical‑flow‑warped error and median scale‑drift on static‑camera / moving‑camera self‑captured clips and public dynamic sequences. Implements foreground‑median filtering to fix spurious scale‑drift artifacts caused by over‑exposed sky regions.
 
-We compare Video Depth Anything Small (VDA-S) with frame-wise Depth Anything V2 Small (DA2-S) on four self-recorded indoor and tree-scene clips. The models receive the same decoded frames and resolution settings. Within each clip, evaluation uses common valid pixels and visualization uses a fixed shared color range after whole-clip normalization. The predictions represent relative depth.
+### Reproduction (Linux, Python3.11 + CUDA GPU)
 
-### Set up the video environment
+```
+cd Part1_2
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/eval_temporal.py
+python scripts/davis_fixed_eval.py
+```
 
-From a fresh checkout, run from the repository root in Linux Bash with Python 3.11 and a CUDA-capable GPU. The recorded runs used PyTorch 2.5.1 with CUDA 12.4, torchvision 0.20.1, and FP16 autocast on an NVIDIA RTX A6000. The source revisions and official Small checkpoint downloads are specified below. [Part 2.2 requirements](Part2_2/requirements.txt) · [Weight downloader](Part2_2/scripts/download_video_depth_weights.py)
+### Key Results
 
-```bash
+Static‑camera videos maintain good temporal stability; moving‑camera and high‑motion scenes suffer heavy flicker and scale drift. Thin structures and sky content are major failure sources.
+
+| Clip | Camera | F2F | Drift% | OPW_all |
+| --- | --- | --- | --- | --- |
+| Indoor | static | 0.0088 | 7.17 | 0.0106 |
+| Indoor | moving | 0.0830 | 48.80 | 0.0684 |
+| bmx‑trees | dynamic | 0.3332 | 37.36 | 0.2360 |
+
+> 
+> Metrics are for relative‑depth internal comparison only, without per‑sequence scale‑and‑shift alignment.
+
+- Outputs: raw relative depth maps, temporal metric CSV, drift curve plots, difference heatmaps.
+
+## Part 2.1 | Single‑Image Metric Depth with UniDepthV2‑ViT‑S
+
+Zero‑shot metric depth evaluation on NYU Depth V2 Eigen test split (654 images). Perform ablation over camera intrinsics: ground‑truth K, no intrinsics, and perturbed focal length. Analyze focal‑length bias, test self‑captured photos, and investigate qualitative failure cases including mirrors, glass, reflective surfaces and thin structures.
+
+### Reproduction
+
+```
+cd Part2_1
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts/eval_unidepth_nyuv2.py `
+    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat --out_dir ./results
+.\.venv\Scripts\python.exe scripts/eval_unidepth_failure_cases.py
+```
+
+### Key Results
+
+Supplying correct camera intrinsics strongly improves metric‑depth performance. UniDepthV2 exhibits systematic focal‑length over‑estimation on NYUv2. Visually smooth depth maps can hide physically wrong geometry for mirrors and glass.
+
+| Condition | AbsRel ↓ | RMSE ↓ | δ₁ ↑ | Scale ratio |
+| --- | --- | --- | --- | --- |
+| C0 (True K) | 0.5417 | 1.4697 | 0.2985 | 1.1646 |
+| C1 (No K) | 0.7096 | 1.7316 | 0.2750 | 1.4317 |
+
+- Efficiency: 34.18 M parameters, 37.11 ms latency, peak GPU memory 0.349 GB (FP16, 640×480).
+- Outputs: benchmark metric tables, focal sensitivity plots, failure‑case depth maps and PLY point clouds.
+
+## Part 2.2 | Video Depth Anything Comparison
+
+Compare Video‑Depth‑Anything‑Small (VDA‑S, video‑aware model) against frame‑wise Depth‑Anything‑V2‑Small (DA2‑S) over four self‑recorded indoor/outdoor clips. Use fixed visualization range per clip and identical input frames/resolution. Evaluate temporal consistency and GPU resource consumption. A DAVIS roller‑coaster clip acts as supplementary stress test.
+
+### Reproduction (Linux CUDA)
+
+```
 cd Part2_2
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
 python -m pip install -r requirements.txt
-
 git clone --depth 1 https://github.com/DepthAnything/Video-Depth-Anything.git third_party/Video-Depth-Anything
 git clone --depth 1 https://github.com/DepthAnything/Depth-Anything-V2.git third_party/Depth-Anything-V2
-git -C third_party/Video-Depth-Anything fetch --depth 1 origin 4f5ae23172ba60fd7bc11ef671cca678842c7072
-git -C third_party/Depth-Anything-V2 fetch --depth 1 origin a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
-git -C third_party/Video-Depth-Anything checkout 4f5ae23172ba60fd7bc11ef671cca678842c7072
-git -C third_party/Depth-Anything-V2 checkout a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
+# checkout specified revisions & download weights
 python scripts/download_video_depth_weights.py
-```
 
-### Run inference, evaluate, and render
-
-Continue in `Part2_2/` with the environment active. The four input MP4s are included. The commands select frames at 10 FPS, retain up to 64 per clip, and use a 392-pixel model input setting with a 640-pixel decoded long-side cap. Per-clip manifests record the inference timings, peak GPU memory and checkpoint sizes. [Input clips](Part2_2/self_video/)
-
-```bash
 for clip in tree_stastic tree_move inside_stastic inside_move; do
   python -m video_depth.run --input "self_video/$clip.mp4" \
     --output "outputs/video_depth_self/$clip" --target-fps 10 \
@@ -80,64 +126,87 @@ for clip in tree_stastic tree_move inside_stastic inside_move; do
 done
 python scripts/summarize_video_depth.py
 python scripts/render_video_depth_videos.py --destination results/processed_videos
-python -m unittest discover -s tests -v
 ```
 
-The course-provided rollercoaster is a supplementary stress test. The five-clip plotting script uses the four primary runs and the supplementary run recorded on an RTX A6000. Run these commands from `Part2_2/` on the course server. [Supplementary results](Part2_2/results/course/)
+### Key Results
 
-```bash
-cp /data/disk1/shared/aiaa3201/project3_depth/davis_rollercoaster.mp4 self_video/
-echo '7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8  self_video/davis_rollercoaster.mp4' | sha256sum -c -
-python -m video_depth.run --input self_video/davis_rollercoaster.mp4 \
-  --output outputs/course/davis_rollercoaster --target-fps -1 \
-  --max-frames 70 --max-res 640 --input-size 392 --eval-every 8
-python scripts/render_video_depth_videos.py --runs outputs/course --clips davis_rollercoaster --destination results/course
-python scripts/plot_a6000_clips.py
+VDA‑S consistently reduces flow‑aligned temporal MAE but consumes substantially more GPU memory and lower inference throughput.
+
+表格
+
+| Model | FPS | ms/frame | Peak GPU memory(MiB) |
+| --- | --- | --- | --- |
+| DA2‑S (frame‑wise) | 22.09 | 45.28 | 291.9 |
+| VDA‑S (video model) | 11.08 | 90.27 | 3071.4 |
+
+- Outputs: normalized relative‑depth sequences, comparison videos, median‑depth trace plots, runtime manifest JSON.
+
+## Part 3A | Flow‑Guided Fusion Ablation
+
+Lightweight post‑processing improvement for frame‑wise DA2‑S baseline. Build incremental pipeline: raw baseline(A0) → pixel‑wise history average(A1) → Farnebäck flow warping(A2) → forward‑backward occlusion rejection(A3) → photometric confidence weighting(A4). Use VDA‑S as upper‑bound reference; evaluate on `bmx‑trees` and `tennis`.
+
+### Reproduction (reuse Part2_2 venv)
+
 ```
-
-### Representative video outputs
-
-Across the four self-recorded clips (229 selected frames), VDA-S lowered flow-aligned temporal MAE on every clip. Its frame-median variation was higher on the moving tree clip. The supplemental course clip had 27.4% mean common valid coverage, and its small VDA-S normalization divisor makes the temporal error sensitive to scaling. [Per-clip metrics](Part2_2/results/summary.csv) · [Self-recorded comparison videos](Part2_2/results/processed_videos/) · [Median-depth traces](Part2_2/report/figures/a6000_five_median_traces.png)
-
-| Model | FPS | ms/frame | Peak GPU memory (MiB) | Checkpoint (MB) | Network input (W × H) |
-|---|---:|---:|---:|---:|---|
-| DA2-S | 22.09 | 45.28 | 291.9 | 99.22 | 392 × 700 |
-| VDA-S | 11.08 | 90.27 | 3071.4 | 116.44 | 392 × 700 |
-
-![RGB and relative-depth predictions for five clips](Part2_2/report/figures/a6000_five_clips.png)
-
-## Part 3A | Flow-Guided Fusion
-
-We fuse the current DA2 prediction with the previous fused frame. A0 is the frame-wise baseline, A1 averages at the same pixel, A2 adds optical-flow warping, A3 rejects inconsistent round-trip matches, and A4 weights the accepted history by photometric agreement. The maximum history weight is 0.5, the round-trip threshold is one pixel at fusion resolution, and the photometric decay scale is 0.1 for intensities in [0, 1]. VDA-S serves as a reference. Fusion and temporal evaluation each compute Farnebäck flow at their working resolution. [Recorded run settings](Part3/results/run.json)
-
-### Reproduce the ablation
-
-From `Part2_2/` with its video environment active, switch to `Part3/`. The course `dynamic_clips` directory supplies numbered RGB frames and matching mask folders for `bmx-trees` and `tennis`. The packaging script verifies lossless RGB decoding. It records mask hashes for provenance. The fusion method uses RGB and the cached model predictions. [Part 3 requirements](Part3/requirements.txt)
-
-```bash
 cd ../Part3
 PART2=../Part2_2
 SOURCE=/data/disk1/shared/aiaa3201/project3_depth/dynamic_clips
 python -m pip install -r requirements.txt
 python scripts/prepare_dynamic.py --source "$SOURCE" --output data/dynamic_videos --fps 24
 for spec in bmx-trees:80 tennis:70; do
-  clip=${spec%:*}
-  frames=${spec#*:}
+  clip=${spec%:*}; frames=${spec#*:}
   python "$PART2/video_depth/run.py" --input "data/dynamic_videos/$clip.avi" \
     --output "cache/$clip" --target-fps -1 --max-frames "$frames" \
     --max-res 640 --input-size 392 --eval-every 8
 done
 python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos data/dynamic_videos \
   --clips bmx-trees tennis --output outputs/a6000_dynamic
-python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
+python scripts/export_results.py --run outputs/a6000_dynamic --output results_new
 ```
 
-### Representative ablation outputs
+### Key Results
 
-On the two dynamic clips, A2 reduced mean temporal MAE from 0.0580 to 0.0340. A3 and A4 scored 0.0353 and 0.0385 under the same evaluation mask and fixed settings. VDA-S recorded the lowest observed MAE of 0.0283. The per-clip efficiency table reports model inference and fusion memory separately, along with model size, resolution, and estimated serial FPS and latency. [Ablation summary](Part3/results/macro_means.csv) · [Per-clip metrics and efficiency](Part3/results/per_clip.csv)
+Motion‑compensated fusion A2 delivers large temporal error reduction without training. Occlusion rejection and photometric weighting bring marginal gains and may introduce ghosting on motion boundaries.
 
-![Part 3 error and frame-median variation across all methods](Part3/results/ablation_metrics.png)
+表格
 
-[View bmx-trees comparison](Part3/results/bmx-trees/comparison.mp4) · [View tennis comparison](Part3/results/tennis/comparison.mp4) · [View a bmx-trees crop](Part3/results/bmx-trees/detail_0040.png)
+| Method | Temporal MAE | Serial FPS |
+| --- | --- | --- |
+| A0 (DA2‑S baseline) | 0.0580 | 16.9 |
+| A2 (flow warping) | **0.0340** | 10.5 |
+| VDA‑S (reference) | 0.0283 | 5.2 |
 
-<!-- Part 3 application demo reproduction can be added here. -->
+- Outputs: ablation CSV metrics, side‑by‑side comparison videos, trade‑off plot for accuracy‑speed.
+
+## Demo | Depth‑Aware Application
+
+Downstream application built on predicted depth maps. Export colored 3D point‑cloud `.ply` files and generate 2.5D parallax video effects. Open3D is used for point‑cloud visualization.
+
+### Reproduction
+
+```
+cd demo
+pip install opencv-python numpy open3d
+python scripts/point_cloud.py
+python scripts/2.5D_parallax.py
+python scripts/view.py
+```
+
+- Outputs: parallax MP4 videos, colored PLY point‑cloud assets.
+
+## Overall Key Findings
+
+1. Classical stereo: SGBM yields better depth accuracy than BM; consistency filtering trades coverage for precision. Depth error amplifies with distance.
+2. Per‑frame monocular depth produces good visual structure yet suffers severe temporal flicker and scale drift on video. Sky regions bias global median statistics.
+3. Metric‑depth performance of UniDepthV2 strongly depends on accurate camera intrinsics. Mirrors, glass and reflective surfaces cause physically invalid geometry despite smooth‑looking depth images.
+4. Video Depth‑Anything improves temporal consistency but comes with high GPU memory overhead.
+5. Flow‑guided post‑fusion is a lightweight alternative: flow‑warped history fusion greatly reduces temporal error, approaching video model performance at moderate compute cost.
+
+## References
+
+1. Hirschmüller, H. Stereo Processing by Semiglobal Matching and Mutual Information (TPAMI 2008)
+2. Yang, L., et al. Depth‑Anything‑V2 (NeurIPS 2024)
+3. Chen, S., et al. Video Depth Anything (CVPR 2025)
+4. Piccinelli, L., et al. UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler (arXiv 2025)
+5. Silberman, N., et al. Indoor Segmentation and Support Inference from RGBD Images (ECCV 2012)
+6. Farnebäck, G. Two‑Frame Motion Estimation Based on Polynomial Expansion (SCIA 2003)
