@@ -166,8 +166,6 @@ python scripts/export_results.py --run outputs/a6000_dynamic --output results_ne
 
 Motion‑compensated fusion A2 delivers large temporal error reduction without training. Occlusion rejection and photometric weighting bring marginal gains and may introduce ghosting on motion boundaries.
 
-表格
-
 | Method | Temporal MAE | Serial FPS |
 | --- | --- | --- |
 | A0 (DA2‑S baseline) | 0.0580 | 16.9 |
