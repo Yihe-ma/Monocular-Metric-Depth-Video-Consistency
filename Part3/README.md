@@ -44,8 +44,7 @@ serial throughput among the evaluated methods (5.2 FPS). [Ablation summary](resu
 [Per-clip measurements](results/per_clip.csv)
 
 ![Trade-off](results/tradeoff_plot.png)
-*Temporal MAE vs. serial FPS. Bubble = GPU memory, but VDA's 3056 MiB is full inference while A1–A4 show only the
-~6.5 MiB fusion buffer. Among fusion variants only A1 and A2 are undominated.*
+*(Left) Flow‑aligned temporal MAE versus serial inference FPS. (Right) GPU memory breakdown: inference‑peak and post‑fusion peak memory per method. Among our fusion variants, A1 and A2 represent the non‑dominated operating points in accuracy‑speed space.*
 
 ## Qualitative results
 
