@@ -4,3 +4,8 @@ __pycache__/
 checkpoints/
 third_party/
 outputs/
+
+# Local manuscript sources
+/report/README.md
+/report/video_depth_anything.tex
+/report/video_depth_anything.bib

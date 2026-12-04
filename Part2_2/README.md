@@ -119,4 +119,3 @@ The summary script checks source-video hashes, prediction shapes, evaluation-fra
 
 - [Video Depth Anything source](https://github.com/DepthAnything/Video-Depth-Anything).
 - [Depth Anything V2 source](https://github.com/DepthAnything/Depth-Anything-V2).
-- Bibliographic entries used in the [LaTeX report section](report/video_depth_anything.bib).

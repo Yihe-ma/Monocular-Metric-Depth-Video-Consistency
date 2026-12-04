@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 data/
 outputs/
+
+# Local manuscript sources
+/report/README.md
+/report/classical_stereo.tex
+/report/classical_stereo.bib
+/report/preview.tex
