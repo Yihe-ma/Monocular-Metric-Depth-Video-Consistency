@@ -132,8 +132,6 @@ python scripts/render_video_depth_videos.py --destination results/processed_vide
 
 VDA‑S consistently reduces flow‑aligned temporal MAE but consumes substantially more GPU memory and lower inference throughput.
 
-表格
-
 | Model | FPS | ms/frame | Peak GPU memory(MiB) |
 | --- | --- | --- | --- |
 | DA2‑S (frame‑wise) | 22.09 | 45.28 | 291.9 |
