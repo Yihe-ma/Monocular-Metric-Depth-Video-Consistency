@@ -199,10 +199,17 @@ python scripts/view.py
 5. Flow‑guided post‑fusion is a lightweight alternative: flow‑warped history fusion greatly reduces temporal error, approaching video model performance at moderate compute cost.
 
 ## References
+1. Hirschmüller, H. “Stereo Processing by Semiglobal Matching and Mutual Information.” TPAMI, 2008.
+2. Geiger, A., Lenz, P., and Urtasun, R. “Are We Ready for Autonomous Driving? The KITTI Vision Benchmark Suite.” CVPR, 2012.
+3. Ranftl, R., Bochkovskiy, A., and Koltun, V. “Vision Transformers for Dense Prediction.” ICCV, 2021.
+4. Yang, L., Kang, B., Huang, Z., Xu, X., Feng, J., and Zhao, H. “Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data.” CVPR, 2024.
+5. Yang, L., Kang, B., Huang, Z., Xu, X., Feng, J., and Zhao, H. “Depth Anything V2.” NeurIPS, 2024.
+6. Piccinelli, L., Yang, Y.-H., Sakaridis, C., Segu, M., Li, S., Van Gool, L., and Yu, F. “UniDepth: Universal Monocular Metric Depth Estimation.” CVPR, 2024.
+7. Bochkovskii, A., Delaunoy, A., Germain, H., Santos, M., Zhou, Y., Richter, S. R., and Koltun, V. “Depth Pro: Sharp Monocular Metric Depth in Less Than a Second.” ICLR, 2025.
+8. Piccinelli, L., et al. “UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler.” arXiv:2502.20110, 2025.
+9. Teed, Z., and Deng, J. “RAFT: Recurrent All-Pairs Field Transforms for Optical Flow.” ECCV, 2020.
+10. Chen, S., et al. “Video Depth Anything: Consistent Depth Estimation for Super-Long Videos.” CVPR, 2025.
+11. Sturm, J., Engelhard, N., Endres, F., Burgard, W., and Cremers, D. “A Benchmark for the Evaluation of RGB-D SLAM Systems.” IROS, 2012.
+12. Silberman, N., Hoiem, D., Kohli, P., and Fergus, R. “Indoor Segmentation and Support Inference from RGBD Images.” ECCV, 2012.
+13. Farnebäck, G. “Two-Frame Motion Estimation Based on Polynomial Expansion.” SCIA, 2003.
 
-1. Hirschmüller, H. Stereo Processing by Semiglobal Matching and Mutual Information (TPAMI 2008)
-2. Yang, L., et al. Depth‑Anything‑V2 (NeurIPS 2024)
-3. Chen, S., et al. Video Depth Anything (CVPR 2025)
-4. Piccinelli, L., et al. UniDepthV2: Universal Monocular Metric Depth Estimation Made Simpler (arXiv 2025)
-5. Silberman, N., et al. Indoor Segmentation and Support Inference from RGBD Images (ECCV 2012)
-6. Farnebäck, G. Two‑Frame Motion Estimation Based on Polynomial Expansion (SCIA 2003)
