@@ -2,13 +2,11 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="e5ef86b0-aea1-4933-8649-45a5d52041d4" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/../2.5D_demo_bmx-trees.mp4" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../2.5D_demo_tennis.mp4" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../2.5D_parallax.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../bmx_trees_pointcloud.ply" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../point_cloud.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../tennis_pointcloud.ply" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../view.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Part1_2/results/other results/output_depth/pairs/tree/table_temporal.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Part3/results/bmx-trees/comparison_0040.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../Part3/results/tennis/comparison_0040.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../outputs/view.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,21 +16,21 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 7
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
   <component name="ProjectId" id="3N04ncoUsvlwIRFnTFajCzgsFF4" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;
   }
-}]]></component>
+}</component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>

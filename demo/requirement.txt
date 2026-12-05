@@ -1,0 +1,4 @@
+# python=3.11
+opencv-python
+numpy
+open3d
