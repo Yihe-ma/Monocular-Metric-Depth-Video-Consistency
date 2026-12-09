@@ -44,7 +44,7 @@ serial throughput among the evaluated methods (5.2 FPS). [Ablation summary](resu
 [Per-clip measurements](results/per_clip.csv)
 
 ![Trade-off](results/tradeoff_plot.png)
-*(Left) Flow‑aligned temporal MAE versus serial inference FPS. (Right) GPU memory breakdown: inference‑peak and post‑fusion peak memory per method. Among our fusion variants, A1 and A2 represent the non‑dominated operating points in accuracy‑speed space.*
+*(Left) Flow‑aligned temporal MAE versus estimated serial throughput. (Right) GPU memory breakdown: inference‑peak and post‑fusion peak memory per method. Among our fusion variants, A1 and A2 represent the non‑dominated operating points in accuracy‑speed space.*
 
 ## Qualitative results
 
@@ -96,7 +96,7 @@ python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos da
 python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
 ```
 
-The exporter writes a fresh directory. The published tables and figures are under [results](results/). To regenerate the optional trade-off plot, install pandas in the same environment and run `python ../scripts/Trade-off.py` from the directory containing the exported `per_clip.csv`.
+The exporter writes a fresh directory. The published tables and figures are under [results](results/). To regenerate the trade-off plot from Part3, run `python scripts/Trade-off.py --input results_new/per_clip.csv --output results_new/tradeoff_plot.png`. The script uses the inference and fusion memory fields separately. See [application demos](../demo/README.md) for both A4 renderers.
 
 Self-recorded and course clips run the same way with `--self-cache`, `--course-cache`, `--course-videos` and
 `--clips tree_stastic tree_move inside_stastic inside_move davis_rollercoaster` (spelling from the source files).

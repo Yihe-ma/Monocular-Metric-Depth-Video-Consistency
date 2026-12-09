@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import cv2
 import numpy as np
 import open3d as o3d
 
 def read_input_pair(img_path):
-    img = cv2.imread(img_path)
+    img = cv2.imread(str(img_path))
+    if img is None:
+        raise FileNotFoundError(img_path)
     h, w = img.shape[:2]
     col_w = w // 4
     row_h = h // 2
@@ -94,7 +98,9 @@ def compose_one(input_png, output_mp4, duration_sec=10, fps=30, out_size=(1280, 
                                                           window_size=(out_size[0] // 2, out_size[1] // 2))
 
     fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    writer = cv2.VideoWriter(output_mp4, fourcc, fps, out_size)
+    writer = cv2.VideoWriter(str(output_mp4), fourcc, fps, out_size)
+    if not writer.isOpened():
+        raise OSError(f"Could not write {output_mp4}")
 
     half_w = out_size[0] // 2
     half_h = out_size[1] // 2
@@ -136,6 +142,8 @@ if __name__ == "__main__":
         ("comparison_tree.png", "final_demo_tree.mp4"),
         ("comparison_tennis.png", "final_demo_tennis.mp4")
     ]
+    demo_dir = Path(__file__).resolve().parents[1]
+    (demo_dir / "outputs").mkdir(exist_ok=True)
     for in_png, out_mp4 in jobs:
-        compose_one(in_png, out_mp4, duration_sec=10)
+        compose_one(demo_dir / "inputs" / in_png, demo_dir / "outputs" / out_mp4, duration_sec=10)
     print("\nAll demo videos have been generated!!")

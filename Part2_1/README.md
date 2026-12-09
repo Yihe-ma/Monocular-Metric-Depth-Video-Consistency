@@ -100,20 +100,11 @@ because ground-truth depth holes also produce edges, they are read qualitatively
 | C2 (K × 0.8) | **0.9665** | 0.5309 | 0.5546 | 0.7591 |
 | C2 (K × 1.2) | 1.3865 | 0.5331 | 0.5496 | 0.7513 |
 
-- **No intrinsics is the worst case**: AbsRel +31% (0.5417 → 0.7096), scale ratio 1.43 — the internal focal prediction
-  is unreliable on this data.
-- **0.8× K improves almost everything**, including scale ratio (1.1646 → 1.0556). Since the ground-truth $K$ is correct
-  by definition, a *worse* camera description should not help: the gain corrects a systematic scale bias, not geometry.
-  δ₁ is essentially tied (0.5546 vs 0.5551) and RMSE-log is marginally worse, i.e. absolute scale is bought with a
-  little near-range accuracy.
-- **1.2× moves every metric the other way**, so the response is monotone in the focal scale.
+C1 has the highest AbsRel and RMSE. Scaling only $f_x$ and $f_y$ by 0.8 improves AbsRel, RMSE and the median-depth scale ratio relative to C0. C0 achieves the best RMSE-log and all three delta scores.
 
-### Focal bias and its correction
+### Focal-length sensitivity
 
-Median predicted focal / ground-truth focal = **1.451×** on NYUv2. Supplying 0.8× $K$ scales the effective focal by
-1.451 × 0.8 ≈ 1.16, pulling the predicted scale back toward 1.0; the data supports the direction of the correction,
-not its exact size. The sensitivity curve shows the same mechanism: error grows roughly linearly as the supplied focal
-scale leaves 1.0. Figures in `results/` (`Fig4_Ablation.png`, `Fig6_Focal_Hist.png`, `Fig5_Sensitivity.png`).
+In C1, where the model estimates its own intrinsics, the median predicted focal length is 1.451 times the reference. In the separate sweep of supplied focal lengths, AbsRel rises over the tested range of 0.7 to 1.3. The lowest observed AbsRel occurs at the lower endpoint. The two experiments quantify different effects on this test split. See [the sensitivity plot](results/unidepth_nyuv2/Fig5_Sensitivity.png).
 
 ### Self-captured scenes
 
@@ -124,17 +115,16 @@ interchangeable.
 | Image | Median ratio (C1/C0′) | Relative difference |
 |---|---|---|
 | `inside1.jpg` | 1.204 | 0.212 |
-| `inside5(mirror).jpg` | 1.179 | 0.194 |
-| `outside1.jpg` | 1.706 | 0.654 |
+| `inside5(mirror).jpg` | 1.180 | 0.194 |
+| `outside1.jpg` | 1.707 | 0.654 |
 | `outside3.jpg` | 0.940 | 0.059 |
 
-### Efficiency (640 × 480, FP16, no refinement)
+### Efficiency (480 × 640 W×H as logged, FP16)
 
 | Model | Parameters | Latency | Throughput | Peak GPU memory |
 |---|---|---|---|---|
-| UniDepthV2-ViT-S | 34.18 M | 37.11 ms | 26.95 FPS | 0.349 GB |
+| UniDepthV2-ViT-S | 34.18 M | 37.11 ms | 26.95 FPS | 0.349 GiB |
 
-Real-time, so the intrinsics handling above is the dominant practical constraint, not throughput.
 
 ### Physical geometry failures on hard captures
 
@@ -151,8 +141,7 @@ Benchmark numbers stay respectable, but the same model breaks the geometry of ou
 
 Colour-mapped depth stays smooth and plausible throughout; the `.ply` clouds are what expose the failure. The fixed-view
 matplotlib renders understate it — rotate the clouds in MeshLab or Open3D to see the layered geometry. Clouds are also
-truncated to 0.1–10 m and subsampled every 4 px, so missing far geometry is partly a plotting limit. That gap between
-visual plausibility and physical geometry motivates the physical-prior and edge-aware refinement of Part 3.
+truncated to 0.1–10 m and subsampled every 4 px, so missing far geometry is partly a plotting limit. Part 3 studies temporal consistency using flow-guided fusion.
 
 ### Domain gap on raw Kinect frames
 
@@ -163,8 +152,7 @@ images, so this reads as a preprocessing and domain-gap effect rather than a cap
 
 ## Limitations and scope
 
-- **The 0.8× factor is a bias correction calibrated on this split.** Re-measure per camera before reusing it; it
-  compensates a scale bias and does not improve the underlying geometry.
+- The 0.8 focal multiplier is a tested perturbation on this split.
 - **The self-captured set is small** (four images shown), and `Scale ratio` is a per-image median averaged over images,
   so it is illustrative rather than a generalization claim.
 - **The hard cases are qualitative.** Without ground-truth depth the clouds show *that* geometry breaks, not how often.

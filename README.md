@@ -1,6 +1,6 @@
-﻿# Monocular Metric Depth and Video Consistency
+# Monocular Metric Depth and Video Consistency
 
-Dense metric depth estimation from monocular images & videos, addressing scale ambiguity, temporal flicker, scale‑drift, and depth‑aware downstream applications. No foundation model fine‑tuning; all deep learning uses public pre‑trained checkpoints.
+We estimate metric depth from stereo pairs and single images, and compare temporal consistency on relative-depth video predictions. The deep models use released checkpoints.
 
 ## Repository Guide
 
@@ -13,7 +13,7 @@ Dense metric depth estimation from monocular images & videos, addressing scale a
 | **Part 3A** | Flow‑guided temporal fusion with controlled ablation study | [Part3/README.md](Part3/README.md) |
 | **Demo** | Depth‑aware application: point‑cloud export & 2.5D parallax rendering | [demo/README.md](demo/README.md) |
 
-Generated outputs, model weights and datasets are git‑ignored and will be downloaded/generated locally during reproduction.
+The repository includes result tables, processed videos, and demo assets. Model weights and full inference arrays are obtained or generated during reproduction.
 
 ## Part 1.1 | Classical Stereo
 
@@ -47,7 +47,7 @@ Left‑right filtering reduces depth error at the cost of lower valid pixel cove
 
 ## Part 1.2 | Frame‑wise Monocular Depth Baseline & Temporal Diagnosis
 
-Run Depth‑Anything‑V2‑Small independently on each frame to produce relative depth. Measure frame‑to‑frame flicker, optical‑flow‑warped error and median scale‑drift on static‑camera / moving‑camera self‑captured clips and public dynamic sequences. Implements foreground‑median filtering to fix spurious scale‑drift artifacts caused by over‑exposed sky regions.
+Run Depth‑Anything‑V2‑Small independently on each frame to produce relative depth. Measure frame‑to‑frame flicker, optical‑flow‑warped error and median scale‑drift on static‑camera / moving‑camera self‑captured clips and public dynamic sequences. For DAVIS, the drift statistic uses a thresholded median to reduce the influence of near-zero sky predictions.
 
 ### Reproduction (Linux, Python3.11 + CUDA GPU)
 
@@ -66,12 +66,12 @@ Static‑camera videos maintain good temporal stability; moving‑camera and hig
 
 | Clip | Camera | F2F | Drift% | OPW_all |
 | --- | --- | --- | --- | --- |
-| Indoor | static | 0.0088 | 7.17 | 0.0106 |
+| Indoor | static | 0.0088 | 7.17 | 0.0090 |
 | Indoor | moving | 0.0830 | 48.80 | 0.0684 |
 | bmx‑trees | dynamic | 0.3332 | 37.36 | 0.2360 |
 
-> 
-> Metrics are for relative‑depth internal comparison only, without per‑sequence scale‑and‑shift alignment.
+>
+> The [Part 1.2 table](Part1_2/README.md#key-results) is derived from the archived per-frame CSVs. Its legacy OPW mask has the alignment limitation described in that module.
 
 - Outputs: raw relative depth maps, temporal metric CSV, drift curve plots, difference heatmaps.
 
@@ -99,7 +99,7 @@ Supplying correct camera intrinsics strongly improves metric‑depth performance
 | C0 (True K) | 0.5417 | 1.4697 | 0.2985 | 1.1646 |
 | C1 (No K) | 0.7096 | 1.7316 | 0.2750 | 1.4317 |
 
-- Efficiency: 34.18 M parameters, 37.11 ms latency, peak GPU memory 0.349 GB (FP16, 640×480).
+- Efficiency: 34.18 M parameters, 37.11 ms latency, peak GPU memory 0.349 GiB (FP16, logged input 480×640 W×H).
 - Outputs: benchmark metric tables, focal sensitivity plots, failure‑case depth maps and PLY point clouds.
 
 ## Part 2.2 | Video Depth Anything Comparison
@@ -141,7 +141,7 @@ VDA‑S consistently reduces flow‑aligned temporal MAE but consumes substantia
 
 ## Part 3A | Flow‑Guided Fusion Ablation
 
-Lightweight post‑processing improvement for frame‑wise DA2‑S baseline. Build incremental pipeline: raw baseline(A0) → pixel‑wise history average(A1) → Farnebäck flow warping(A2) → forward‑backward occlusion rejection(A3) → photometric confidence weighting(A4). Use VDA‑S as upper‑bound reference; evaluate on `bmx‑trees` and `tennis`.
+Lightweight post‑processing improvement for frame‑wise DA2‑S baseline. Build incremental pipeline: raw baseline(A0) → pixel‑wise history average(A1) → Farnebäck flow warping(A2) → forward‑backward occlusion rejection(A3) → photometric confidence weighting(A4). Use VDA‑S as a separate reference; evaluate on `bmx‑trees` and `tennis`.
 
 ### Reproduction (reuse Part2_2 venv)
 
@@ -159,12 +159,12 @@ for spec in bmx-trees:80 tennis:70; do
 done
 python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos data/dynamic_videos \
   --clips bmx-trees tennis --output outputs/a6000_dynamic
-python scripts/export_results.py --run outputs/a6000_dynamic --output results_new
+python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
 ```
 
 ### Key Results
 
-Motion‑compensated fusion A2 delivers large temporal error reduction without training. Occlusion rejection and photometric weighting bring marginal gains and may introduce ghosting on motion boundaries.
+A2 achieves the lowest flow-aligned MAE among the fusion variants. The A3 and A4 gates reduce the history contribution in unreliable regions and yield higher mean MAE than A2 on these clips. A1 has the lowest mean frame-median CV among fusion variants.
 
 | Method | Temporal MAE | Serial FPS |
 | --- | --- | --- |
@@ -174,34 +174,9 @@ Motion‑compensated fusion A2 delivers large temporal error reduction without t
 
 - Outputs: ablation CSV metrics, side‑by‑side comparison videos, trade‑off plot for accuracy‑speed.
 
-## Demo | Depth‑Aware Application
-Downstream application built on the Part‑3 flow‑guided depth results. Two products are generated from a predicted depth map: a 2.5D parallax animation and a coloured 3D point cloud, which are then composited into a single four‑panel demo video. All rendering is CPU‑only — depth maps are taken from the Part‑3 pipeline, so no GPU inference or fine‑tuning is involved. Open3D handles point‑cloud visualization.
-### Reproduction (Windows PowerShell, Python3.11)
-```
-cd demo
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts/compile_demo.py
-```
-Standalone legacy scripts, kept for reference:
-```
-.\.venv\Scripts\python.exe scripts/point_cloud.py
-.\.venv\Scripts\python.exe scripts/2.5D_parallax.py
-.\.venv\Scripts\python.exe scripts/view.py
-```
-Input is a composite PNG per scene (`comparison_tree.png`, `comparison_tennis.png`) holding the RGB tile and its predicted depth tile; tile offsets are set at the top of each script. A desktop GUI session is required because Open3D opens a rendering window — headless SSH sessions fail at the point‑cloud step, and the window must not be closed manually while the script runs.
-### Key Results
-`compile_demo.py` outputs a 2×2 composite, 10 s at 30 fps, 1280×960.
-| Panel | Content | Implementation |
-| --- | --- | --- |
-| Input RGB | Source frame | — |
-| 2.5D Parallax | Depth‑proportional horizontal warp with sinusoidal sway, clean output without depth overlay | `cv2.remap` |
-| Point Cloud | Coloured reconstruction, one full 360° orbit at constant angular speed | Open3D view control |
-| Predicted Depth | Colour‑mapped depth map | `cv2.applyColorMap` |
+## Demo | Depth-Aware Application
 
-- The parallax displacement scales with per‑pixel depth, so foreground shifts noticeably more than background and static scenes gain a convincing sense of depth. The orbiting point cloud exposes geometric quality directly: planar surfaces stay flat, while depth discontinuities and thin structures appear as floating fragments and stretched edges.
-- Outputs: `final_demo_tree.mp4`, `final_demo_tennis.mp4`, coloured PLY point‑cloud files, standalone parallax MP4.
-
+Both demonstrations use A4 relative-depth results from Part 3. The three-panel video renders parallax directly from the floating-point sequence. The four-panel video uses a saved RGB and colorized A4 comparison frame to display parallax and a relative-scale point cloud. See [the demo files and reproduction commands](demo/README.md).
 
 ## References
 1. Hirschmüller, H. “Stereo Processing by Semiglobal Matching and Mutual Information.” TPAMI, 2008.
@@ -217,4 +192,3 @@ Input is a composite PNG per scene (`comparison_tree.png`, `comparison_tennis.pn
 11. Sturm, J., Engelhard, N., Endres, F., Burgard, W., and Cremers, D. “A Benchmark for the Evaluation of RGB-D SLAM Systems.” IROS, 2012.
 12. Silberman, N., Hoiem, D., Kohli, P., and Fergus, R. “Indoor Segmentation and Support Inference from RGBD Images.” ECCV, 2012.
 13. Farnebäck, G. “Two-Frame Motion Estimation Based on Polynomial Expansion.” SCIA, 2003.
-

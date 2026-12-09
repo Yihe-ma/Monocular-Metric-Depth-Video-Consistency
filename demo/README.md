@@ -1,89 +1,22 @@
-# Depth Demo: 2.5D Parallax & Point Cloud Visualization
+# Part 3 application demos
 
-Post-processing visualization code for monocular metric depth estimation, built as the application demo (Part 3) of the course project *Monocular Metric Depth Estimation & Video Consistency*.
+Both demos use A4 results on the course clips bmx-trees and tennis. The recorded videos are linked below.
 
-Given a predicted depth map, the scripts produce a 2.5D parallax animation and a 360° orbiting coloured point cloud, and composite them into a four-panel demo video.
+| Demo | Input | Panels |
+| --- | --- | --- |
+| [Three-panel video](Part3_A4_parallax_demo.mp4) | Synchronized RGB frames and floating-point A4 predictions | RGB, A4 relative depth, 2.5D parallax |
+| Four-panel videos ([tree](outputs/final_demo_tree.mp4), [tennis](outputs/final_demo_tennis.mp4)) | One saved Part 3 comparison frame per clip | RGB, 2.5D parallax, orbiting point cloud, depth visualization |
 
-## Project Structure
+The supplied four-panel inputs match the two Part 3 frame-40 comparison PNGs. The four-panel renderer converts the colorized A4 tile to a grayscale proxy and uses an assumed field of view. Its point clouds have illustrative relative coordinates.
 
-```
-demo/
-├── README.md
-├── requirement.txt
-├── scripts/
-│   ├── compile_demo.py      # main script: four-panel demo video
-│   ├── 2.5D_parallax.py     # standalone 2.5D parallax generator
-│   ├── point_cloud.py       # RGB-D unprojection, export to .ply
-│   └── view.py              # visualize exported .ply point clouds
-├── inputs/
-│   └── comparison_*.png     # example RGB + depth composite inputs
-└── outputs/                 # generated videos / point clouds (git ignored)
-```
+## Reproduce
 
-- `scripts/2.5D_parallax.py` — warps the RGB image by the depth map to create a parallax sway.
-- `scripts/point_cloud.py` — unprojects RGB + depth to a coloured point cloud using a pinhole camera model and exports `.ply`.
-- `scripts/view.py` — loads and renders the exported `.ply` files.
-- `scripts/compile_demo.py` — runs everything and composites the four panels into one `.mp4`.
+Run from the repository root. To generate the floating-point A4 arrays and prepared AVI files, follow the [Part 3 reproduction steps](../Part3/README.md) through the fusion run.
 
-## Dependencies
+    python -m pip install -r demo/requirement.txt
+    python demo/scripts/render_part3_a4_demo.py --videos Part3/data/dynamic_videos --run Part3/outputs/a6000_dynamic demo/outputs/Part3_A4_parallax_demo.mp4
+    python demo/scripts/compile_demo.py
 
-Python 3.11.
+Both renderers run on CPU. The four-panel script uses Open3D and needs a working desktop display. The three-panel renderer also writes a PNG preview alongside its video.
 
-```bash
-pip install -r requirements.txt
-```
-
-`requirements.txt`:
-
-```
-opencv-python
-numpy
-open3d
-```
-
-All rendering runs on CPU; no GPU is required for the demo generation.
-
-## Data Preparation
-
-Each input is a single composite PNG containing two tiles:
-
-- RGB image (top-left tile)
-- Predicted depth map, grayscale (bottom region)
-
-Example inputs are in `inputs/`. Two scenes are included: `tree` and `tennis`. If your composite layout differs, adjust the slicing constants at the top of `read_input_pair()` in each script.
-
-## Model Weights
-
-No deep model is included in this repository — it only covers post-processing and rendering. Depth maps are produced beforehand by the monocular metric depth model from the main project and saved as the depth tiles in the input PNGs. Point cloud and parallax generation therefore need no checkpoints or GPU.
-
-## Run Commands
-
-```bash
-cd scripts
-
-# four-panel demo video (main result)
-python compile_demo.py
-
-# individual stages
-python 2.5D_parallax.py
-python point_cloud.py
-python view.py
-```
-
-Outputs are written to `outputs/`:
-
-- `final_demo_tree.mp4`, `final_demo_tennis.mp4`
-- point cloud `.ply` files
-
-Note: `open3d` opens a rendering window, so a desktop environment with a display is required. On a headless server the point cloud rendering step will fail.
-
-## Visual Results
-
-Each demo video is a 2×2 panel composite, 10 s at 30 fps:
-
-1. **Input RGB** — original frame
-2. **2.5D Parallax** — depth-driven parallax animation, no overlays
-3. **Point Cloud** — coloured 3D reconstruction, one full slow 360° orbit
-4. **Predicted Depth** — colour-mapped depth map
-
-The parallax amplitude scales with depth, so foreground objects shift more than the background, which gives a convincing sense of 3D structure from a single view. The point cloud exposes geometric quality directly: flat surfaces stay planar, thin structures and depth discontinuities show as floating fragments.
+For the Canvas hand-in, the course requests a separate depth_results.zip containing the processed videos and an application demo.
