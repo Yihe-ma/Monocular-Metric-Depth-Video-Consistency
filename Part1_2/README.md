@@ -28,19 +28,21 @@ Part1_2/
 
 - Python 3.11+
 - NVIDIA GPU (tested on RTX A6000, FP32 inference)
-- Dependencies pinned in `requirements.txt`
+- PyTorch 2.5.1 and torchvision 0.20.1 with CUDA 12.1 wheels
 - Fixed input short-side resolution: **518**
 
 ## Environment Setup (Remote GPU Linux)
 
+Run from `Part1_2/`.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt
 ```
 
 Download the official Depth Anything V2-Small checkpoint and place `depth_anything_v2_vits.pth` at the path configured as `MODEL_WEIGHT` in the scripts. See the [Part 2.2 checkpoint instructions](../Part2_2/README.md).
-If an older Depth Anything V2 checkout complains under NumPy 2.x, pin `numpy<2.0`.
 
 ## Data Preparation
 
@@ -51,7 +53,16 @@ Input video categories:
 
 The four self-recorded MP4s are shared with [Part 2.2](../Part2_2/self_video/). The frame-wise runner maps each to its original room/tree and static/moving result names. If the earlier custom input folder exists under the script directory, it takes precedence.
 
-Place the course clip at `scripts/davis_rollercoaster.mp4` and the numbered frames in `scripts/dynamic_clips/bmx-trees/` and `scripts/dynamic_clips/tennis/`. Place the checkpoint at `scripts/depth_anything_v2_vits.pth`. The baseline writes working files under scripts/output_depth. The DAVIS re-evaluation writes under scripts/output_depth_davis_fixed.
+On the course server, copy the following inputs from `/data/disk1/shared/aiaa3201/project3_depth/` into `Part1_2`.
+
+```bash
+SOURCE=/data/disk1/shared/aiaa3201/project3_depth
+mkdir -p scripts/dynamic_clips
+cp "$SOURCE/davis_rollercoaster.mp4" scripts/
+cp -r "$SOURCE/dynamic_clips/bmx-trees" "$SOURCE/dynamic_clips/tennis" scripts/dynamic_clips/
+```
+
+Place the checkpoint at `scripts/depth_anything_v2_vits.pth`. The baseline writes working files under `scripts/output_depth/`. The DAVIS re-evaluation writes under `scripts/output_depth_davis_fixed/`.
 
 ## Usage
 

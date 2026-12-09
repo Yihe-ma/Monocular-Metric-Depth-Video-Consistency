@@ -13,7 +13,7 @@ We estimate metric depth from stereo pairs and single images, and compare tempor
 | **Part 3A** | Flow‑guided temporal fusion with controlled ablation study | [Part3/README.md](Part3/README.md) |
 | **Demo** | Depth‑aware application: point‑cloud export & 2.5D parallax rendering | [demo/README.md](demo/README.md) |
 
-The repository includes result tables, processed videos, and demo assets. Model weights and full inference arrays are obtained or generated during reproduction.
+The repository includes result tables, processed videos, and demo assets. Model weights and full inference arrays are obtained or generated during reproduction. The deep models use released weights for inference and evaluation; no model training is required.
 
 ## Part 1.1 | Classical Stereo
 
@@ -49,16 +49,9 @@ Left‑right filtering reduces depth error at the cost of lower valid pixel cove
 
 Run Depth‑Anything‑V2‑Small independently on each frame to produce relative depth. Measure frame‑to‑frame flicker, optical‑flow‑warped error and median scale‑drift on static‑camera / moving‑camera self‑captured clips and public dynamic sequences. For DAVIS, the drift statistic uses a thresholded median to reduce the influence of near-zero sky predictions.
 
-### Reproduction (Linux, Python3.11 + CUDA GPU)
+### Reproduction (Linux, Python 3.11, CUDA)
 
-```
-cd Part1_2
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/eval_temporal.py
-python scripts/davis_fixed_eval.py
-```
+Follow the [Part 1.2 setup, data preparation, and evaluation commands](Part1_2/README.md#environment-setup-remote-gpu-linux).
 
 ### Key Results
 
@@ -70,7 +63,6 @@ Static‑camera videos maintain good temporal stability; moving‑camera and hig
 | Indoor | moving | 0.0830 | 48.80 | 0.0684 |
 | bmx‑trees | dynamic | 0.3332 | 37.36 | 0.2360 |
 
->
 > See the [CSV-backed Part 1.2 table](Part1_2/results/report_summary.csv) and [evaluation notes](Part1_2/README.md#evaluation-metrics). Parts 1.2 and 2.2 share the four self-recorded inputs in [Part2_2/self_video](Part2_2/self_video/).
 
 - Outputs: raw relative depth maps, temporal metric CSV, drift curve plots, difference heatmaps.
@@ -79,16 +71,9 @@ Static‑camera videos maintain good temporal stability; moving‑camera and hig
 
 Zero‑shot metric depth evaluation on NYU Depth V2 Eigen test split (654 images). Perform ablation over camera intrinsics: ground‑truth K, no intrinsics, and perturbed focal length. Analyze focal‑length bias, test self‑captured photos, and investigate qualitative failure cases including mirrors, glass, reflective surfaces and thin structures.
 
-### Reproduction
+### Reproduction (Linux, Python 3.11, CUDA)
 
-```
-cd Part2_1
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts/eval_unidepth_nyuv2.py `
-    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat --out_dir ./outputs/nyuv2 --self_dir ./self_input/self_captured
-.\.venv\Scripts\python.exe scripts/eval_unidepth_failure_cases.py
-```
+Follow the [Part 2.1 environment and dataset setup](Part2_1/README.md#requirements), then run the [evaluation commands](Part2_1/README.md#usage).
 
 ### Key Results
 
@@ -146,10 +131,13 @@ VDA-S reduces flow-aligned MAE on all four self-recorded clips and has lower inf
 
 Lightweight post‑processing improvement for frame‑wise DA2‑S baseline. Build incremental pipeline: raw baseline(A0) → pixel‑wise history average(A1) → Farnebäck flow warping(A2) → forward‑backward occlusion rejection(A3) → photometric confidence weighting(A4). Use VDA‑S as a separate reference; evaluate on `bmx‑trees` and `tennis`.
 
-### Reproduction (reuse Part2_2 venv)
+### Reproduction (reuse Part 2.2 environment)
 
-```
-cd ../Part3
+Run this block from the repository root after preparing the [Part 2.2 environment and weights](Part2_2/README.md).
+
+```bash
+source Part2_2/.venv/bin/activate
+cd Part3
 PART2=../Part2_2
 SOURCE=/data/disk1/shared/aiaa3201/project3_depth/dynamic_clips
 python -m pip install -r requirements.txt
@@ -179,7 +167,7 @@ A2 achieves the lowest flow-aligned MAE among the fusion variants. The A3 and A4
 
 ## Demo | Depth-Aware Application
 
-Both demonstrations use A4 relative-depth results from Part 3. The three-panel video renders parallax directly from the floating-point sequence. The four-panel video uses a saved RGB and colorized A4 comparison frame to display parallax and a relative-scale point cloud. See [the demo files and reproduction commands](demo/README.md) for the recorded videos, preview, and canonical Part 3 figure paths.
+Both demonstrations use A4 relative-depth results from Part 3. The three-panel video renders parallax directly from the floating-point sequence. The four-panel video uses a saved RGB and colorized A4 comparison frame to display parallax and a relative-scale point cloud. Watch the [three-panel demo](demo/outputs/Part3_A4_parallax_demo.mp4) or see [the demo files and reproduction commands](demo/README.md) for the recorded videos, preview, and canonical Part 3 figure paths.
 
 ## References
 1. Hirschmüller, H. “Stereo Processing by Semiglobal Matching and Mutual Information.” TPAMI, 2008.

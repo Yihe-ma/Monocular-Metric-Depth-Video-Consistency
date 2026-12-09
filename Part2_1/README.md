@@ -25,28 +25,31 @@ Part2_1/
 
 ## Requirements
 
-- Python 3.11; pins in [requirements.txt](requirements.txt). The archived benchmark records CUDA, FP16, 480 × 640 input (W×H), and 0.349 GiB peak allocated memory.
+- Linux x86-64 with an NVIDIA GPU, Python 3.11, and Git. Use the CUDA 12.8 wheels below and the project dependencies in [requirements.txt](requirements.txt). The archived benchmark records CUDA, FP16, 480 × 640 input (W×H), and 0.349 GiB peak allocated memory.
 - ~2.8 GB for `nyu_depth_v2_labeled.mat`; the 428 GB raw RGB-D set is not used.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Run from `Part2_1/`.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 xformers==0.0.32.post2 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
 ```
 
 ## Data
 
-Download the labelled archive (2.77 GB) from the [NYU Depth V2 page](https://cs.nyu.edu/~fergus/datasets/nyu_data.zip)
-and put `nyu_depth_v2_labeled.mat` plus `splits.mat` (official Eigen split, `testNdxs` = 654) under Part2_1. The split is indexed directly. The reference camera matrix used for C0 is $f_x = 518.8579$, $f_y = 519.4696$,
-$c_x = 325.5824$, $c_y = 253.7362$ at 640 × 480. Weights download from the official UniDepth repo on first run.
+Download **Labeled dataset** from the [NYU Depth V2 page](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html) and obtain [splits.mat](http://horatio.cs.nyu.edu/mit/silberman/indoor_seg_sup/splits.mat). Both files are also available in `/data/disk1/shared/aiaa3201/project3_depth/` on the course server. Put `nyu_depth_v2_labeled.mat` and `splits.mat` (`testNdxs` = 654) under `Part2_1/`. The split is indexed directly. The reference camera matrix used for C0 is $f_x = 518.8579$, $f_y = 519.4696$,
+$c_x = 325.5824$, $c_y = 253.7362$ at 640 × 480. The first run downloads the [UniDepthV2 ViT-S weights](https://huggingface.co/lpiccinelli/unidepth-v2-vits14) from Hugging Face.
 
 ## Usage
 
-```powershell
-.\.venv\Scripts\python.exe scripts/eval_unidepth_nyuv2.py `
-    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat `
+```bash
+python scripts/eval_unidepth_nyuv2.py \
+    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat \
     --out_dir ./outputs/nyuv2 --self_dir ./self_input/self_captured --max_size 640
 
-.\.venv\Scripts\python.exe scripts/eval_unidepth_failure_cases.py
+python scripts/eval_unidepth_failure_cases.py
 ```
 
 Run both from Part2_1. The failure script reads self_input/input_fail by default. The mirror and thin-structure files share bytes with the correspondingly documented captures in self_input/self_captured and retain their failure-case names for the runner.

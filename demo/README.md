@@ -4,7 +4,7 @@ Both demos use A4 results on the course clips bmx-trees and tennis. The recorded
 
 | Demo | Input | Panels |
 | --- | --- | --- |
-| [Three-panel video](Part3_A4_parallax_demo.mp4) | Synchronized RGB frames and floating-point A4 predictions | RGB, A4 relative depth, 2.5D parallax |
+| [Three-panel video](outputs/Part3_A4_parallax_demo.mp4) | Synchronized RGB frames and floating-point A4 predictions | RGB, A4 relative depth, 2.5D parallax |
 | Four-panel videos ([tree](outputs/final_demo_tree.mp4), [tennis](outputs/final_demo_tennis.mp4)) | One saved Part 3 comparison frame per clip | RGB, 2.5D parallax, orbiting point cloud, depth visualization |
 
 The four-panel scripts read the [bmx-trees](../Part3/results/bmx-trees/comparison_0040.png) and [tennis](../Part3/results/tennis/comparison_0040.png) frame-40 comparison PNGs directly. The four-panel renderer converts the colorized A4 tile to a grayscale proxy and uses an assumed field of view. Its point clouds have illustrative relative coordinates.
