@@ -116,6 +116,8 @@ python scripts/summarize_video_depth.py
 python scripts/render_video_depth_videos.py --destination results/processed_videos
 ```
 
+Follow the [course-clip instructions](Part2_2/README.md#reproduce-the-course-run-and-both-five-clip-figures) for the supplementary DAVIS comparison and the combined figures. The [published video results](Part2_2/results/README.md) include both the four self-recorded clips and the supplementary clip.
+
 ### Key Results
 
 VDA-S reduces flow-aligned MAE on all four self-recorded clips and has lower inference throughput and higher peak GPU memory. On the separate rollercoaster clip, its temporal MAE is higher than DA2-S.
@@ -152,6 +154,8 @@ python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos da
   --clips bmx-trees tennis --output outputs/a6000_dynamic
 python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
 ```
+
+The fusion and export commands require new output directories. See the [Part 3 guide](Part3/README.md#running) for the trade-off plot command and supplementary-clip options.
 
 ### Key Results
 

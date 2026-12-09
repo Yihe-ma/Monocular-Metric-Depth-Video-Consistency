@@ -83,6 +83,7 @@ independent depth-boundary annotations.
 Run these commands from `Part3/` on Linux in the CUDA-enabled [Part 2.2 environment](../Part2_2/README.md). Prepare the two official Small checkpoints and their source repositories as described there. The fusion stage has no additional learned weights. The recorded runs used an RTX A6000. Set `SOURCE` to the directory containing the original numbered frames for both clips.
 
 ```bash
+source ../Part2_2/.venv/bin/activate
 PART2=../Part2_2
 SOURCE=/data/disk1/shared/aiaa3201/project3_depth/dynamic_clips
 python -m pip install -r requirements.txt
@@ -96,7 +97,7 @@ python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos da
 python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
 ```
 
-The exporter writes a fresh directory. The published tables and figures are under [results](results/). Per-clip CV values come from [per_clip.csv](results/per_clip.csv), and the report uses the equally weighted clip means in [macro_means.csv](results/macro_means.csv). To regenerate the trade-off plot from Part3, run `python scripts/Trade-off.py --input results_new/per_clip.csv --output results_new/tradeoff_plot.png`. The script uses the inference and fusion memory fields separately. See [application demos](../demo/README.md) for both A4 renderers.
+On reruns, choose new destinations for the fusion and export commands and use the same run path for the exporter and demo. The published tables and figures are under [results](results/). Per-clip CV values come from [per_clip.csv](results/per_clip.csv), and the report uses the equally weighted clip means in [macro_means.csv](results/macro_means.csv). To regenerate the trade-off plot from Part3, run `python scripts/Trade-off.py --input results_new/per_clip.csv --output results_new/tradeoff_plot.png`. The script uses the inference and fusion memory fields separately. See [application demos](../demo/README.md) for both A4 renderers.
 
 Self-recorded and course clips run the same way with `--self-cache`, `--course-cache`, `--course-videos` and
 `--clips tree_stastic tree_move inside_stastic inside_move davis_rollercoaster` (spelling from the source files).
