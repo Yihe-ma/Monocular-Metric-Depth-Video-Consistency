@@ -139,11 +139,12 @@ def compose_one(input_png, output_mp4, duration_sec=10, fps=30, out_size=(1280, 
 
 if __name__ == "__main__":
     jobs = [
-        ("comparison_tree.png", "final_demo_tree.mp4"),
-        ("comparison_tennis.png", "final_demo_tennis.mp4")
+        ("bmx-trees", "final_demo_tree.mp4"),
+        ("tennis", "final_demo_tennis.mp4")
     ]
     demo_dir = Path(__file__).resolve().parents[1]
     (demo_dir / "outputs").mkdir(exist_ok=True)
-    for in_png, out_mp4 in jobs:
-        compose_one(demo_dir / "inputs" / in_png, demo_dir / "outputs" / out_mp4, duration_sec=10)
+    results = demo_dir.parent / "Part3" / "results"
+    for clip, out_mp4 in jobs:
+        compose_one(results / clip / "comparison_0040.png", demo_dir / "outputs" / out_mp4, duration_sec=10)
     print("\nAll demo videos have been generated!!")

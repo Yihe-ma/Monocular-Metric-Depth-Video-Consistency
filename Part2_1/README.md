@@ -15,7 +15,7 @@ Part2_1/
 │   ├── eval_unidepth_nyuv2.py           # ablation, focal bias, sensitivity, self-captured, efficiency
 │   └── eval_unidepth_failure_cases.py   # qualitative failure cases + point clouds
 ├── self_input/
-│   ├── self_capture/                    # self-captured photos (inside*.jpg, outside*.jpg)
+│   ├── self_captured/                  # self-captured photos (inside*.jpg, outside*.jpg)
 │   └── input_fail/                      # hard captures: mirrors, glass, reflective, thin structures
 ├── results/                             # exported tables and figures
 ├── .gitignore
@@ -25,8 +25,7 @@ Part2_1/
 
 ## Requirements
 
-- Python 3.11; pins in [requirements.txt](requirements.txt). One CUDA GPU; recorded runs use FP16 at 640 × 480, peak
-  GPU memory ≈ 0.35 GB.
+- Python 3.11; pins in [requirements.txt](requirements.txt). The archived benchmark records CUDA, FP16, 480 × 640 input (W×H), and 0.349 GiB peak allocated memory.
 - ~2.8 GB for `nyu_depth_v2_labeled.mat`; the 428 GB raw RGB-D set is not used.
 
 ```powershell
@@ -37,8 +36,7 @@ python -m venv .venv
 ## Data
 
 Download the labelled archive (2.77 GB) from the [NYU Depth V2 page](https://cs.nyu.edu/~fergus/datasets/nyu_data.zip)
-and put `nyu_depth_v2_labeled.mat` plus `splits.mat` (official Eigen split, `testNdxs` = 654) in the repo root. The
-split is indexed directly, and intrinsics come from the dataset, never re-estimated: $f_x = 518.8579$, $f_y = 519.4696$,
+and put `nyu_depth_v2_labeled.mat` plus `splits.mat` (official Eigen split, `testNdxs` = 654) under Part2_1. The split is indexed directly. The reference camera matrix used for C0 is $f_x = 518.8579$, $f_y = 519.4696$,
 $c_x = 325.5824$, $c_y = 253.7362$ at 640 × 480. Weights download from the official UniDepth repo on first run.
 
 ## Usage
@@ -46,14 +44,12 @@ $c_x = 325.5824$, $c_y = 253.7362$ at 640 × 480. Weights download from the offi
 ```powershell
 .\.venv\Scripts\python.exe scripts/eval_unidepth_nyuv2.py `
     --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat `
-    --out_dir ./results --self_dir ./self_input/self_capture --max_size 640
+    --out_dir ./outputs/nyuv2 --self_dir ./self_input/self_captured --max_size 640
 
 .\.venv\Scripts\python.exe scripts/eval_unidepth_failure_cases.py
 ```
 
-Run both from the repo root. The failure script reads its paths from constants at the top of the file, whose defaults
-still expect the old flat layout — set `INPUT_DIR` to `./self_input/input_fail` first (same for the stale
-`--self_dir` default `./self_captured`).
+Run both from Part2_1. The failure script reads self_input/input_fail by default. The mirror and thin-structure files share bytes with the correspondingly documented captures in self_input/self_captured and retain their failure-case names for the runner.
 
 `eval_unidepth_nyuv2.py` writes `Table1.md`, `Fig4_Ablation.png`, `Fig5_Sensitivity.png`, `Fig6_Focal_Hist.png`,
 `Qualitative_<j>_idx<IDX>.png`, `self_captured_summary.csv`, `self_qualitative/*.png`, `efficiency.json`.
@@ -74,7 +70,7 @@ still expect the old flat layout — set `INPUT_DIR` to `./self_input/input_fail
    median ratio; plus a Boundary AbsRel / Edge F1 discontinuity diagnostic.
 7. Efficiency: synchronize around each forward, average repeated runs, report latency, FPS, peak GPU memory,
    parameters.
-8. Hard captures: same C0′/C1 pair, exported as depth maps, error maps, `.ply` clouds and preview renders.
+8. Hard captures: same C0′/C1 pair, exported as depth maps, relative prediction differences, `.ply` clouds and preview renders.
 
 **Metric definitions.** `Scale ratio` is the mean over images of the per-image median predicted/ground-truth ratio,
 ideal at 1.0. `Boundary AbsRel` and `Edge F1` are computed on the union of predicted and ground-truth depth-edge maps,
@@ -84,7 +80,7 @@ because ground-truth depth holes also produce edges, they are read qualitatively
 
 ## Results
 
-### NYUv2 intrinsics ablation (654 images, 640 × 480 FP16)
+### NYUv2 intrinsics ablation (654 images)
 
 | Condition | AbsRel ↓ | RMSE ↓ | δ₁ ↑ | Scale ratio | Boundary AbsRel ↓ | Edge F1 ↑ |
 |---|---|---|---|---|---|---|

@@ -7,7 +7,7 @@ Both demos use A4 results on the course clips bmx-trees and tennis. The recorded
 | [Three-panel video](Part3_A4_parallax_demo.mp4) | Synchronized RGB frames and floating-point A4 predictions | RGB, A4 relative depth, 2.5D parallax |
 | Four-panel videos ([tree](outputs/final_demo_tree.mp4), [tennis](outputs/final_demo_tennis.mp4)) | One saved Part 3 comparison frame per clip | RGB, 2.5D parallax, orbiting point cloud, depth visualization |
 
-The supplied four-panel inputs match the two Part 3 frame-40 comparison PNGs. The four-panel renderer converts the colorized A4 tile to a grayscale proxy and uses an assumed field of view. Its point clouds have illustrative relative coordinates.
+The four-panel scripts read the [bmx-trees](../Part3/results/bmx-trees/comparison_0040.png) and [tennis](../Part3/results/tennis/comparison_0040.png) frame-40 comparison PNGs directly. The four-panel renderer converts the colorized A4 tile to a grayscale proxy and uses an assumed field of view. Its point clouds have illustrative relative coordinates.
 
 ## Reproduce
 
@@ -17,6 +17,6 @@ Run from the repository root. To generate the floating-point A4 arrays and prepa
     python demo/scripts/render_part3_a4_demo.py --videos Part3/data/dynamic_videos --run Part3/outputs/a6000_dynamic demo/outputs/Part3_A4_parallax_demo.mp4
     python demo/scripts/compile_demo.py
 
-Both renderers run on CPU. The four-panel script uses Open3D and needs a working desktop display. The three-panel renderer also writes a PNG preview alongside its video.
+Both renderers run on CPU. The four-panel script uses Open3D and needs a working desktop display. The three-panel renderer writes a PNG preview alongside its video. See the [published preview](outputs/Part3_A4_parallax_demo.png). The [standalone parallax](scripts/2.5D_parallax.py), [point-cloud export](scripts/point_cloud.py), and [point-cloud viewer](scripts/view.py) use the same paths.
 
 For the Canvas hand-in, the course requests a separate depth_results.zip containing the processed videos and an application demo.

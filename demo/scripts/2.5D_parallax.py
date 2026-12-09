@@ -1,19 +1,18 @@
 import cv2
 import numpy as np
-import os
+from pathlib import Path
 
-inputs = {
-    'bmx-trees': 'comparison_tree.png',
-    'tennis': 'comparison_tennis.png'
-}
+demo_dir = Path(__file__).resolve().parents[1]
+results = demo_dir.parent / "Part3" / "results"
+output = demo_dir / "outputs"
+output.mkdir(exist_ok=True)
 
-for clip_name, img_path in inputs.items():
-    if not os.path.exists(img_path):
-        print(f"error: cannot find {img_path}")
-        continue
-
+for clip_name in ("bmx-trees", "tennis"):
+    img_path = results / clip_name / "comparison_0040.png"
     print(f"processing: {clip_name}...")
-    img = cv2.imread(img_path)
+    img = cv2.imread(str(img_path))
+    if img is None:
+        raise FileNotFoundError(img_path)
     h, w = img.shape[:2]
     col_w = w // 4
     row_h = h // 2
@@ -29,7 +28,7 @@ for clip_name, img_path in inputs.items():
     h, w = rgb.shape[:2]
     out_name = f"2.5D_demo_{clip_name}.mp4"
     fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    out = cv2.VideoWriter(out_name, fourcc, 30.0, (w, h))
+    out = cv2.VideoWriter(str(output / out_name), fourcc, 30.0, (w, h))
 
     frames = 90  # 3 秒
     for i in range(frames):

@@ -36,7 +36,7 @@ the two clips. Estimated serial FPS combines cached inference time and measured 
 ![Ablation metrics](results/ablation_metrics.png)
 *Left: flow-aligned temporal MAE. Right: frame-median coefficient of variation (drift).*
 
-A1 reduced temporal MAE from 0.0580 to 0.0405 and had the lowest mean frame-median CV among the fusion variants.
+A1 reduced temporal MAE from 0.0580 to 0.0405 and had the lowest mean frame-median CV among the fusion variants (0.0939).
 Motion-compensated A2 achieved the lowest temporal MAE among A0–A4 at 0.0340, a 41.3% reduction from A0.
 Adding forward–backward rejection and photometric weighting yielded 0.0353 for A3 and 0.0385 for A4 on these clips
 with the tested parameters. VDA achieved the lowest observed temporal MAE (0.0283) and had the lowest estimated
@@ -44,7 +44,7 @@ serial throughput among the evaluated methods (5.2 FPS). [Ablation summary](resu
 [Per-clip measurements](results/per_clip.csv)
 
 ![Trade-off](results/tradeoff_plot.png)
-*(Left) Flow‑aligned temporal MAE versus estimated serial throughput. (Right) GPU memory breakdown: inference‑peak and post‑fusion peak memory per method. Among our fusion variants, A1 and A2 represent the non‑dominated operating points in accuracy‑speed space.*
+*(Left) Flow‑aligned temporal MAE versus estimated serial throughput. (Right) GPU memory breakdown: inference‑peak and post‑fusion peak memory per method. Among our fusion variants, A1 and A2 represent the non-dominated operating points among A1–A4 for MAE and throughput.*
 
 ## Qualitative results
 
@@ -96,7 +96,7 @@ python scripts/run.py --part2 "$PART2" --dynamic-cache cache --dynamic-videos da
 python scripts/export_results.py --run outputs/a6000_dynamic --cache cache --output results_new
 ```
 
-The exporter writes a fresh directory. The published tables and figures are under [results](results/). To regenerate the trade-off plot from Part3, run `python scripts/Trade-off.py --input results_new/per_clip.csv --output results_new/tradeoff_plot.png`. The script uses the inference and fusion memory fields separately. See [application demos](../demo/README.md) for both A4 renderers.
+The exporter writes a fresh directory. The published tables and figures are under [results](results/). Per-clip CV values come from [per_clip.csv](results/per_clip.csv), and the report uses the equally weighted clip means in [macro_means.csv](results/macro_means.csv). To regenerate the trade-off plot from Part3, run `python scripts/Trade-off.py --input results_new/per_clip.csv --output results_new/tradeoff_plot.png`. The script uses the inference and fusion memory fields separately. See [application demos](../demo/README.md) for both A4 renderers.
 
 Self-recorded and course clips run the same way with `--self-cache`, `--course-cache`, `--course-videos` and
 `--clips tree_stastic tree_move inside_stastic inside_move davis_rollercoaster` (spelling from the source files).

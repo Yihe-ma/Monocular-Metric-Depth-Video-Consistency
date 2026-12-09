@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from tqdm import tqdm
 # ==================================
-INPUT_DIR = "./input_fail"  # 玻璃/镜子图片
+INPUT_DIR = "./self_input/input_fail"  # 玻璃/镜子图片
 OUT_DIR = "./fail_test_result"
 MAX_SIZE = 640
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -127,7 +127,7 @@ def main():
         fig.colorbar(im0, ax=axes[1, 0], fraction=0.046, pad=0.04)
         rel_map = np.clip(np.abs(pred_c0 - pred_c1) / (pred_c0 + 1e-6), 0, 1.0)
         imr = axes[1, 1].imshow(rel_map, cmap="jet", vmin=0, vmax=1.0)
-        axes[1, 1].set_title("|C0'-C1|/C0' Relative Error");
+        axes[1, 1].set_title("|C0'-C1|/C0' Relative Difference");
         axes[1, 1].axis("off")
         fig.colorbar(imr, ax=axes[1, 1], fraction=0.046, pad=0.04)
         plt.tight_layout()

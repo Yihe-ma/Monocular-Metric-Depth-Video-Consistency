@@ -1,0 +1,8 @@
+clip,camera,frames,f2f_mean,max_drift_percent,legacy_opw_all,legacy_opw_motion,fps,peak_mib,source
+Indoor,static,174,0.0088,7.17,0.0090,0.0224,3.13,413.9,other results/output_depth/pairs/room/stable_metrics.csv
+Indoor,moving,142,0.0830,48.80,0.0684,0.1119,4.58,413.6,other results/output_depth/pairs/room/moving_metrics.csv
+Outdoor,static,190,0.0088,4.04,0.0092,0.0163,4.26,413.6,other results/output_depth/pairs/tree/stable_metrics.csv
+Outdoor,moving,176,0.0489,9.71,0.0536,0.0655,5.24,413.6,other results/output_depth/pairs/tree/moving_metrics.csv
+bmx-trees,dynamic,80,0.3332,37.36,0.2360,0.2379,,,other results/output_depth/teacher_data/bmx-trees/bmx-trees_metrics.csv
+tennis,dynamic,70,0.0910,29.04,0.0953,0.0966,,,other results/output_depth/teacher_data/tennis/tennis_metrics.csv
+DAVIS,dynamic,70,0.2604,7.88,0.0337,0.0801,,,other results/output_depth_davis_fixed/davis_fixed_metrics.csv

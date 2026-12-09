@@ -5,8 +5,7 @@ relative depth. We then measure how unstable that depth is over time — flicker
 flow-warped error — on self-recorded clips (static vs. moving camera) and public dynamic clips
 (`bmx-trees`, `tennis`, `DAVIS`). No temporal state, no test-time scale-and-shift alignment is applied.
 
-We additionally identify and fix a sky-induced scale-drift artifact on DAVIS sequences via
-foreground-median filtering, implemented in `scripts/davis_fixed_eval.py`.
+For the DAVIS sequence, `scripts/davis_fixed_eval.py` applies a low-value threshold when computing the drift median.
 
 Metrics use the raw relative predictions. Camera motion and correspondence errors can affect the measurements.
 
@@ -16,10 +15,10 @@ Metrics use the raw relative predictions. Camera motion and correspondence error
 Part1_2/
 ├── scripts/
 │   ├── eval_temporal.py        # Main temporal evaluation pipeline (baseline)
-│   └── davis_fixed_eval.py     # DAVIS sky-filter correction for the scale-drift artifact
+│   ├── davis_fixed_eval.py     # DAVIS drift with a thresholded median
+│   └── summarize_archived_results.py  # CSV-backed report table
 ├── depth_anything_v2/          # Depth Anything V2-Small model source
 ├── results/                    # Quantitative tables & qualitative figures
-├── self_input/                 # Self-captured videos
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -50,9 +49,9 @@ Input video categories:
 1. **Self-recorded clips**: indoor static / moving, outdoor static / moving
 2. **Public dynamic clips**: `bmx-trees`, `tennis`, `DAVIS`
 
-The four self-recorded clips are in `self_input/`. Set `INPUT_FOLDER` and the self-recorded clip paths in `eval_temporal.py`, or place the clips in the configured input directory. Depth maps, color visualizations, per-frame CSV metrics
-and curve plots are written to `output_depth/`; the summarized figures and tables collected for the
-report live in `results/`.
+The four self-recorded MP4s are shared with [Part 2.2](../Part2_2/self_video/). The frame-wise runner maps each to its original room/tree and static/moving result names. If the earlier custom input folder exists under the script directory, it takes precedence.
+
+Place the course clip at `scripts/davis_rollercoaster.mp4` and the numbered frames in `scripts/dynamic_clips/bmx-trees/` and `scripts/dynamic_clips/tennis/`. Place the checkpoint at `scripts/depth_anything_v2_vits.pth`. The baseline writes working files under scripts/output_depth. The DAVIS re-evaluation writes under scripts/output_depth_davis_fixed.
 
 ## Usage
 
@@ -98,17 +97,21 @@ DAVIS alone uses the thresholded median described above.
 
 ## Key Results
 
-| Clip | Camera | F2F | Drift% | OPW_all | OPW_mot | FPS | Mem (MiB) |
-|------|--------|-----|--------|---------|---------|-----|----------|
+| Clip | Camera | F2F | Max drift (%) | Legacy OPW (all) | Legacy OPW (motion) | FPS | Peak MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Indoor | static | 0.0088 | 7.17 | 0.0090 | 0.0224 | 3.13 | 413.9 |
 | Indoor | moving | 0.0830 | 48.80 | 0.0684 | 0.1119 | 4.58 | 413.6 |
 | Outdoor | static | 0.0088 | 4.04 | 0.0092 | 0.0163 | 4.26 | 413.6 |
 | Outdoor | moving | 0.0489 | 9.71 | 0.0536 | 0.0655 | 5.24 | 413.6 |
-| bmx-trees | dynamic | 0.3332 | 37.36 | 0.2360 | 0.2379 | 6.63 | 422.5 |
-| tennis | dynamic | 0.0910 | 29.04 | 0.0953 | 0.0966 | 6.27 | 422.5 |
-| DAVIS | dynamic | 0.2604 | 7.88 | 0.0337 | 0.0801 | 6.13 | 413.6 |
+| bmx-trees | dynamic | 0.3332 | 37.36 | 0.2360 | 0.2379 | — | — |
+| tennis | dynamic | 0.0910 | 29.04 | 0.0953 | 0.0966 | — | — |
+| DAVIS | dynamic | 0.2604 | 7.88 | 0.0337 | 0.0801 | — | — |
 
-F2F, OPW and drift are recomputed from the per-frame CSVs under [results](results/). FPS and peak memory are retained from the run summaries. The report uses the same values.
+The [report summary CSV](results/report_summary.csv) is generated from the archived per-frame CSVs. F2F and OPW average finite rows, and drift is the largest absolute departure from the initial median in percent. FPS and peak allocated memory come from the original paired-run summaries, whose memory field is labeled MB but measured in MiB. The archived dynamic-clip logs have no timing or memory columns.
+
+Regenerate the summary from the repository root.
+
+    python Part1_2/scripts/summarize_archived_results.py > Part1_2/results/report_summary.csv
 
 ## Findings
 
@@ -123,8 +126,7 @@ F2F, OPW and drift are recomputed from the per-frame CSVs under [results](result
 - Large camera motion: unconstrained scale drift caused by per-frame independent inference
 - Over-exposed sky: near-zero predictions can destabilize the median
 
-Qualitative figures and the DAVIS before/after drift curves live in `results/`, together with the
-CSV tables and generated LaTeX table.
+The [archived outputs](results/other%20results/) include the original per-frame CSVs and qualitative figures. See the [bmx-trees comparison](results/other%20results/output_depth/teacher_data/bmx-trees/bmx-trees_qualitative.png) and the [original](results/other%20results/output_depth/teacher_data/davis_rollercoaster/fig_single_temporal.png) and [thresholded](results/other%20results/output_depth_davis_fixed/fig_davis_fixed_temporal.png) DAVIS curves. The thresholded DAVIS run uses the same depth video as the original baseline and has its own drift CSV and plot. The report summary CSV replaces the older static table image.
 
 ## Reproducibility
 

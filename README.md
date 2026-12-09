@@ -71,7 +71,7 @@ Static‑camera videos maintain good temporal stability; moving‑camera and hig
 | bmx‑trees | dynamic | 0.3332 | 37.36 | 0.2360 |
 
 >
-> The [Part 1.2 table](Part1_2/README.md#key-results) is derived from the archived per-frame CSVs. Its legacy OPW mask has the alignment limitation described in that module.
+> See the [CSV-backed Part 1.2 table](Part1_2/results/report_summary.csv) and [evaluation notes](Part1_2/README.md#evaluation-metrics). Parts 1.2 and 2.2 share the four self-recorded inputs in [Part2_2/self_video](Part2_2/self_video/).
 
 - Outputs: raw relative depth maps, temporal metric CSV, drift curve plots, difference heatmaps.
 
@@ -86,13 +86,13 @@ cd Part2_1
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts/eval_unidepth_nyuv2.py `
-    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat --out_dir ./results
+    --mat_path ./nyu_depth_v2_labeled.mat --splits_path ./splits.mat --out_dir ./outputs/nyuv2 --self_dir ./self_input/self_captured
 .\.venv\Scripts\python.exe scripts/eval_unidepth_failure_cases.py
 ```
 
 ### Key Results
 
-Supplying correct camera intrinsics strongly improves metric‑depth performance. UniDepthV2 exhibits systematic focal‑length over‑estimation on NYUv2. Visually smooth depth maps can hide physically wrong geometry for mirrors and glass.
+Providing the reference intrinsics lowers AbsRel and RMSE relative to C1. In C1, the median predicted focal length is 1.451 times the reference. Visually smooth depth maps can hide physically wrong geometry for mirrors and glass.
 
 | Condition | AbsRel ↓ | RMSE ↓ | δ₁ ↑ | Scale ratio |
 | --- | --- | --- | --- | --- |
@@ -116,7 +116,10 @@ python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://downl
 python -m pip install -r requirements.txt
 git clone --depth 1 https://github.com/DepthAnything/Video-Depth-Anything.git third_party/Video-Depth-Anything
 git clone --depth 1 https://github.com/DepthAnything/Depth-Anything-V2.git third_party/Depth-Anything-V2
-# checkout specified revisions & download weights
+git -C third_party/Video-Depth-Anything fetch --depth 1 origin 4f5ae23172ba60fd7bc11ef671cca678842c7072
+git -C third_party/Video-Depth-Anything checkout --detach 4f5ae23172ba60fd7bc11ef671cca678842c7072
+git -C third_party/Depth-Anything-V2 fetch --depth 1 origin a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
+git -C third_party/Depth-Anything-V2 checkout --detach a561b849ebae10a6f5ef49e26c83cbbcd36c71bf
 python scripts/download_video_depth_weights.py
 
 for clip in tree_stastic tree_move inside_stastic inside_move; do
@@ -130,7 +133,7 @@ python scripts/render_video_depth_videos.py --destination results/processed_vide
 
 ### Key Results
 
-VDA‑S consistently reduces flow‑aligned temporal MAE but consumes substantially more GPU memory and lower inference throughput.
+VDA-S reduces flow-aligned MAE on all four self-recorded clips and has lower inference throughput and higher peak GPU memory. On the separate rollercoaster clip, its temporal MAE is higher than DA2-S.
 
 | Model | FPS | ms/frame | Peak GPU memory(MiB) |
 | --- | --- | --- | --- |
@@ -176,7 +179,7 @@ A2 achieves the lowest flow-aligned MAE among the fusion variants. The A3 and A4
 
 ## Demo | Depth-Aware Application
 
-Both demonstrations use A4 relative-depth results from Part 3. The three-panel video renders parallax directly from the floating-point sequence. The four-panel video uses a saved RGB and colorized A4 comparison frame to display parallax and a relative-scale point cloud. See [the demo files and reproduction commands](demo/README.md).
+Both demonstrations use A4 relative-depth results from Part 3. The three-panel video renders parallax directly from the floating-point sequence. The four-panel video uses a saved RGB and colorized A4 comparison frame to display parallax and a relative-scale point cloud. See [the demo files and reproduction commands](demo/README.md) for the recorded videos, preview, and canonical Part 3 figure paths.
 
 ## References
 1. Hirschmüller, H. “Stereo Processing by Semiglobal Matching and Mutual Information.” TPAMI, 2008.

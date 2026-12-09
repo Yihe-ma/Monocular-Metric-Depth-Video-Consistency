@@ -20,7 +20,7 @@ def parse_args():
     parser.add_argument("--mat_path", type=str, default="./nyu_depth_v2_labeled.mat", help="Path to NYUv2 .mat file")
     parser.add_argument("--splits_path", type=str, default="./splits.mat", help="Path to splits.mat")
     parser.add_argument("--out_dir", type=str, default="./part2_1_outputs", help="Output directory")
-    parser.add_argument("--self_dir", type=str, default="./self_captured", help="Directory for self-captured images")
+    parser.add_argument("--self_dir", type=str, default="./self_input/self_captured", help="Directory for self-captured images")
     parser.add_argument("--max_size", type=int, default=640, help="Max size for self-captured images")
     return parser.parse_args()
 

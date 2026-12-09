@@ -1,6 +1,6 @@
 # Part 2.2 — Video Depth Anything on Self-Recorded Clips
 
-This experiment compares the official **Video Depth Anything Small (VDA-S)** batch model with **frame-wise Depth Anything V2 Small (DA2-S)** on four short self-recorded videos. Both models use released **relative-depth** checkpoints, identical decoded frames, matching inference settings, shared evaluation frames, and one fixed visualization range per clip. The outputs do not represent depth in metres. No training or test-set scale fitting is performed.
+This experiment compares the official **Video Depth Anything Small (VDA-S)** batch model with **frame-wise Depth Anything V2 Small (DA2-S)** on four short self-recorded videos. Both models use released **relative-depth** checkpoints, identical decoded frames, matched input size and frame sampling, and one fixed visualization range per clip. The outputs do not represent depth in metres. No training or test-set scale fitting is performed.
 
 ## Requirements
 
@@ -35,7 +35,7 @@ The downloader obtains the official [VDA-S relative checkpoint](https://huggingf
 
 ## Inference and evaluation
 
-There is **no training command**: evaluation uses the released checkpoints without fine-tuning. The following commands process each entire clip at 10 selected FPS, cap decoded frames at 360×640, and use a shared 392-pixel model size. Both models receive precisely the same selected frames within each run.
+There is **no training command**: evaluation uses the released checkpoints without fine-tuning. The following commands process up to 64 sampled frames per clip at 10 FPS, cap decoded frames at 360×640, and use a shared 392-pixel model size. Both models receive precisely the same selected frames within each run.
 
 ```bash
 for name in tree_stastic tree_move inside_stastic inside_move; do

@@ -10,7 +10,7 @@ from tqdm import tqdm
 
 import sys
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from depth_anything_v2.dpt import DepthAnythingV2
 
 # ==========================================
@@ -21,6 +21,7 @@ DAVIS_VIDEO = os.path.join(BASE_DIR, "davis_rollercoaster.mp4")  # 老师单视�
 DYNAMIC_CLIPS_DIR = os.path.join(BASE_DIR, "dynamic_clips")  # 老师序列文件夹
 MODEL_WEIGHT = os.path.join(BASE_DIR, "depth_anything_v2_vits.pth")
 OUTPUT_ROOT = os.path.join(BASE_DIR, "output_depth")
+SHARED_VIDEOS = os.path.abspath(os.path.join(BASE_DIR, "..", "..", "Part2_2", "self_video"))
 
 MODEL_TYPE = "vits"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -322,6 +323,17 @@ if __name__ == "__main__":
                 s2_data = process_video(m_path, scene_out_dir, "moving", model)
                 generate_pair_figures(scene_name, scene_out_dir, s1_data, s2_data)
                 torch.cuda.empty_cache()
+
+    else:
+        for scene, static, moving in (
+            ("room", "inside_stastic.mp4", "inside_move.mp4"),
+            ("tree", "tree_stastic.mp4", "tree_move.mp4"),
+        ):
+            scene_out = os.path.join(OUTPUT_ROOT, "pairs", scene)
+            static_result = process_video(os.path.join(SHARED_VIDEOS, static), scene_out, "stable", model)
+            moving_result = process_video(os.path.join(SHARED_VIDEOS, moving), scene_out, "moving", model)
+            generate_pair_figures(scene, scene_out, static_result, moving_result)
+            torch.cuda.empty_cache()
 
     print("\n" + "=" * 50)
     print("开始处理【老师的单视频及动态序列】")
